@@ -7,6 +7,10 @@ const R = require('./render.js');
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'dist');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// 依檔案內容加上版本號，改了 CSS/JS 後瀏覽器一定會抓新檔，不會出現格式跑掉
+const VER = {};
+for (const f of ['style.css', 'render.js', 'ui.js']) VER[f] = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
+const bust = h => h.replace(/(style\.css|render\.js|ui\.js)(\?v=[^"]*)?"/g, (m, f) => `${f}?v=${VER[f]}"`);
 const esc = R.esc;
 
 // ---------- 讀取內容 ----------
@@ -81,7 +85,7 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
 // ---------- 首頁 ----------
 {
   data.__base = '';
-  let html = fill(read('index.html'), R.sections(data));
+  let html = bust(fill(read('index.html'), R.sections(data)));
   const title = site.page_title || site.brand_name || '';
   const desc = site.description || '';
   html = setTitle(html, title, desc);
@@ -124,7 +128,7 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
 }
 
 // ---------- 文章頁 ----------
-const tpl = read('article.html').replace(/(href|src)="(style\.css|render\.js|ui\.js|favicon\.svg|apple-touch-icon\.png)"/g, '$1="/$2"');
+const tpl = bust(read('article.html')).replace(/(href|src)="(style\.css|render\.js|ui\.js|favicon\.svg|apple-touch-icon\.png)/g, '$1="/$2');
 data.__base = '/';
 for (const p of fullPosts.filter(p => !p.draft)) {
   const sec = R.article(data, p);
