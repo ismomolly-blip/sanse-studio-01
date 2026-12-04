@@ -176,7 +176,8 @@ fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="zh-Hant
 
 // robots.txt 和網站地圖
 const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
+const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `# 最後發布：${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
   const arts = livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
