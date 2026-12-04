@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山色設計事務所｜LOGO 商標設計・名片設計・品牌識別</title>
+<meta name="description" content="SANSÉ 山色設計事務所，專注於客製化 LOGO 商標設計、名片設計、品牌識別與平面設計。從品牌概念、視覺規劃至印刷製作，為企業與獨立品牌打造具有辨識度的視覺形象。">
+<meta name="theme-color" content="#f3f0ea">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!--SEO-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" id="brand" href="#home" aria-label="首頁"></a>
+    <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="nav"><span class="bars" aria-hidden="true"></span><span class="mlabel">選單</span></button>
+    <nav id="nav" aria-label="主選單"></nav>
+  </div>
+</header>
+
+<main>
+<section class="band hero" id="home">
+  <div class="in">
+    <div>
+      <h1 class="sub" id="heroSub"></h1>
+      <p class="tag" id="heroTitle"></p>
+      <div class="lede" id="heroText" style="margin-top:18px"></div>
+      <div class="acts"><a class="btn solid" id="hb1" href="#contact"></a><a class="btn" id="hb2" href="#works"></a></div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="band svc" id="services">
+  <div class="in">
+    <div>
+      <h2 id="svcTitle"></h2>
+      <p id="svcIntro" style="margin-top:12px;color:var(--soft)"></p>
+      <div class="price" id="price" aria-live="polite" style="margin-top:24px"></div>
+    </div>
+    <div id="svclist"><h3><span id="svcListTitle"></span><span id="svcListHint" style="font-size:14px;color:var(--soft);font-weight:400;letter-spacing:0;margin-left:10px"></span></h3><div class="list" id="svcItems"></div><p id="svcFoot" style="font-size:14px;color:var(--soft);margin-top:12px"></p></div>
+  </div>
+</section>
+
+<section class="band works" id="works">
+  <div class="in">
+    <h2 id="worksTitle"></h2>
+    <p class="sample" id="worksIntro"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band" id="process">
+  <div class="in">
+    <h2 id="procTitle"></h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band about" id="about">
+  <div class="in">
+    <div class="story"><h2 id="aboutTitle"></h2><p class="lead" id="aboutLead"></p><div id="aboutText"></div></div>
+    <div class="team" id="team"></div>
+  </div>
+</section>
+
+<section class="band qa" id="qa">
+  <div class="in">
+    <div><h2 id="faqTitle"></h2><p id="faqIntro" style="margin-top:12px;color:var(--soft)"></p></div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="in">
+    <div>
+      <h2 id="ctTitle"></h2>
+      <p class="en" id="ctEn"></p>
+      <p class="lead" id="ctLead"></p>
+      <p id="ctText" style="max-width:34em"></p>
+      <p id="ctHours" style="margin-top:20px;font-weight:500"></p>
+    </div>
+    <div class="ways" id="ways"></div>
+  </div>
+  <div class="in inq" id="inquiry">
+    <div class="inqHead"><h3 id="fTitle"></h3><p class="en" id="fTitleEn"></p></div>
+    <form name="inquiry" id="inqForm" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="inquiry">
+      <p class="hp"><label>請勿填寫 <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="row2">
+        <label class="fld"><span>姓名 / 品牌名稱 <em>*</em></span><input id="fName" name="name" type="text" placeholder="您的姓名或公司名稱" autocomplete="name" required></label>
+        <label class="fld"><span>聯絡 Email <em>*</em></span><input id="fEmail" name="email" type="email" placeholder="Email" autocomplete="email" required></label>
+      </div>
+      <label class="fld"><span>設計需求</span><select id="fService" name="service"></select></label>
+      <fieldset class="fld"><legend>預計專案預算</legend><div class="radios" id="fBudget"></div></fieldset>
+      <label class="fld"><span>專案需求與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請簡單介紹您的品牌及設計需求..." required></textarea></label>
+      <div class="send"><button class="btn solid" type="submit" id="fSend">送出洽詢</button><p id="fStatus" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="作品放大檢視">
+  <div class="lbStage"><img id="lbImg" alt=""></div>
+  <button class="lbBtn lbClose" id="lbClose" type="button" aria-label="關閉">✕</button>
+  <button class="lbBtn lbPrev" id="lbPrev" type="button" aria-label="上一張">‹</button>
+  <button class="lbBtn lbNext" id="lbNext" type="button" aria-label="下一張">›</button>
+  <div class="lbBar"><span id="lbCap"></span><span id="lbNum" class="num"></span></div>
+</div>
+
+<footer class="band" style="padding-block:28px">
+  <div class="in"><span id="fl"></span><span id="fr"></span></div>
+</footer>
+
+<script src="render.js"></script>
+<script src="ui.js"></script>
+<script>
+{
+if(/(invite|recovery|confirmation|email_change)_token=/.test(location.hash))location.replace('/admin/'+location.hash); // 後台邀請信連結轉去 /admin
+const R=window.RENDER,$=id=>document.getElementById(id);
+const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+Promise.all(R.NAMES.map(get)).then(arr=>{
+  const d={};R.NAMES.forEach((n,i)=>d[n]=arr[i]);
+  const built=document.documentElement.hasAttribute('data-built');d.__cdn=built;
+  const site=d.site;
+  const track=(n,p)=>{try{if(window.gtag)gtag('event',n,p)}catch(e){}};
+  // 發布版已經把內容寫進網頁，這裡只在本機或預覽時補上內容
+  if(!document.documentElement.hasAttribute('data-built')){
+    const s=R.sections(d);
+    for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
+    if(site.page_title)document.title=site.page_title;
+  }
+  const svc=(d.services||{}).items||[],W=R.works(d);
+
+  // 服務：點清單換左邊字卡
+  const list=$('svcItems');
+  const show=k=>{if(!svc[k])return;$('price').innerHTML=R.card(site,svc[k]);list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)))};
+  list.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-k]');if(!b)return;
+    show(+b.dataset.k);
+    const r=$('price').getBoundingClientRect();
+    if(r.top<70||r.bottom>innerHeight)$('price').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  });
+
+  // 作品：自動輪播
+  const fit=im=>{const f=()=>{const r=im.naturalWidth/im.naturalHeight;if(r>1.6||r<1)im.classList.add('wide')};im.complete&&im.naturalWidth?f():im.addEventListener('load',f,{once:true})};
+  const load=im=>{if(im&&!im.getAttribute('src')&&im.dataset.src){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;fit(im)}};
+  document.querySelectorAll('#grid .cv img[src]').forEach(fit);
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const cards=[...document.querySelectorAll('#grid .cv[data-w]')].filter(c=>c.querySelectorAll('img').length>1);
+  const st=new Map(cards.map(c=>[c,{i:0,hover:false}]));
+  let lbOpen=false;
+  cards.forEach(c=>{
+    load(c.querySelectorAll('img')[1]);
+    if(canHover){c.addEventListener('pointerenter',()=>st.get(c).hover=true);c.addEventListener('pointerleave',()=>st.get(c).hover=false)}
+  });
+  const turn=(c,b)=>{
+    const s=st.get(c),im=c.querySelectorAll('img'),dt=c.querySelectorAll('.dots i');
+    im[s.i].classList.remove('on');im[b].classList.add('on');
+    if(dt[s.i])dt[s.i].classList.remove('on');if(dt[b])dt[b].classList.add('on');
+    s.i=b;load(im[(b+1)%im.length]);
+  };
+  // 每一格各自計時，每次隨機 4–6 秒（可在後台調整），不會全部同時換
+  const lo=Math.max(1,parseFloat(site.slide_min)||4),hi=Math.max(lo,parseFloat(site.slide_max)||6);
+  const wait=()=>(lo+Math.random()*(hi-lo))*1000;
+  const tick=c=>{
+    const s=st.get(c);
+    if(!document.hidden&&!lbOpen&&!s.hover){
+      const im=c.querySelectorAll('img'),b=(s.i+1)%im.length;
+      load(im[b]);
+      if(im[b].complete&&im[b].naturalWidth)turn(c,b);
+    }
+    setTimeout(()=>tick(c),wait());
+  };
+  if(!still)cards.forEach(c=>setTimeout(()=>tick(c),wait()));
+
+  // 作品：點擊放大，可左右切換
+  const lb=$('lb'),lbImg=$('lbImg');
+  let cur=null,ci=0,last=null;
+  const paint=()=>{const w=W[cur];lbImg.src=R.img(w.imgs[ci],1600,built);lbImg.alt=w.title+'（第 '+(ci+1)+' 張）';$('lbCap').textContent=w.title;$('lbNum').textContent=(ci+1)+' / '+w.imgs.length;
+    const one=w.imgs.length<2;$('lbPrev').hidden=one;$('lbNext').hidden=one;
+    [1,-1].forEach(k=>{const p=new Image();p.src=R.img(w.imgs[(ci+k+w.imgs.length)%w.imgs.length],1600,built)})};
+  const open=(wi,i)=>{cur=wi;ci=i;last=document.activeElement;paint();lb.hidden=false;lbOpen=true;document.documentElement.style.overflow='hidden';$('lbClose').focus()};
+  const close=()=>{lb.hidden=true;lbOpen=false;document.documentElement.style.overflow='';if(last)last.focus()};
+  const step=k=>{const n=W[cur].imgs.length;ci=(ci+k+n)%n;paint()};
+  $('grid').addEventListener('click',e=>{const c=e.target.closest('.cv[data-w]');if(!c)return;e.preventDefault();open(+c.dataset.w,st.get(c)?st.get(c).i:0)});
+  $('lbPrev').addEventListener('click',()=>step(-1));
+  $('lbNext').addEventListener('click',()=>step(1));
+  $('lbClose').addEventListener('click',close);
+  lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lbStage'))close()});
+  document.addEventListener('keydown',e=>{if(lb.hidden)return;
+    if(e.key==='Escape')close();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
+    else if(e.key==='Tab'){const f=[...lb.querySelectorAll('button:not([hidden])')];const a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}});
+  let sx=null;
+  lb.addEventListener('pointerdown',e=>{sx=e.clientX});
+  lb.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50&&W[cur].imgs.length>1)step(dx<0?1:-1)});
+
+  $('ways').addEventListener('click',e=>{const a=e.target.closest('a.way');if(a)track('contact',{method:/line\.me/.test(a.href)?'line':/mail/.test(a.href)?'email':'other'})});
+  // 專案洽詢表單：用 Netlify Forms 送出，送出後通知 Email
+  const form=$('inqForm'),stat=$('fStatus'),ct=d.contact||{};
+  const need=[$('fName'),$('fEmail'),$('fMsg')];
+  need.forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();stat.className='';
+    const bad=need.filter(el=>!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())));
+    need.forEach(el=>el.setAttribute('aria-invalid',String(bad.includes(el))));
+    if(bad.length){stat.className='err';stat.textContent='請填寫'+bad.map(el=>el.closest('.fld').querySelector('span').textContent.replace('*','').trim()).join('、')+'。';bad[0].focus();return}
+    const btn=$('fSend');btn.disabled=true;stat.textContent='送出中…';
+    try{
+      const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+      if(!r.ok)throw new Error(r.status);
+      form.reset();track('generate_lead',{form_name:'inquiry'});stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
+    }catch(err){
+      stat.className='err';stat.textContent='目前無法送出，請改用 LINE '+(ct.line||'')+' 或 Email '+(ct.email||'')+' 與我們聯繫。';
+    }finally{btn.disabled=false}
+  });
+
+  if(location.hash&&!document.documentElement.hasAttribute('data-built')){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+});
+}
+</script>
+</body>
+</html>

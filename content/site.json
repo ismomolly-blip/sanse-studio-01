@@ -1,0 +1,72 @@
+{
+  "page_title": "山色設計事務所｜LOGO 商標設計・名片設計・品牌識別",
+  "description": "SANSÉ 山色設計事務所，專注於客製化 LOGO 商標設計、名片設計、品牌識別與平面設計。從品牌概念、視覺規劃至印刷製作，為企業與獨立品牌打造具有辨識度的視覺形象。",
+  "brand_name": "SANSÉ",
+  "brand_sub": "山色設計事務所",
+  "logo": "",
+  "nav": [
+    {
+      "label": "服務與價格",
+      "target": "services"
+    },
+    {
+      "label": "作品",
+      "target": "works"
+    },
+    {
+      "label": "合作流程",
+      "target": "process"
+    },
+    {
+      "label": "關於我們",
+      "target": "about"
+    },
+    {
+      "label": "常見問題",
+      "target": "qa"
+    },
+    {
+      "label": "文章專欄",
+      "target": "articles"
+    },
+    {
+      "label": "專案洽詢",
+      "target": "inquiry"
+    },
+    {
+      "label": "聯絡",
+      "target": "contact"
+    }
+  ],
+  "footer_left": "© 2014–2026 SANSÉ 山色設計事務所",
+  "footer_right": "品牌識別・商標設計・視覺傳達",
+  "labels": {
+    "hero_button_1": "預約諮詢",
+    "hero_button_2": "看作品",
+    "services_title": "服務項目與價格",
+    "services_list_title": "全部服務",
+    "services_list_hint": "點選查看內容",
+    "ask_price": "依需求報價",
+    "ask_button": "詢問這項服務",
+    "works_title": "精選作品",
+    "process_title": "合作流程",
+    "faq_title": "常見問題",
+    "line_label": "LINE 官方帳號（最快）",
+    "email_label": "Email（以 Gmail 開啟）",
+    "email_subject": "網站詢問：",
+    "facebook_label": "Facebook 粉絲專頁",
+    "articles_label": "文章專欄",
+    "more_articles": "更多文章",
+    "article_cta_title": "想為你的品牌打造專屬視覺？",
+    "article_cta_text": "歡迎與我們分享你的品牌理念與設計需求，山色將依據你的需求提供適切的設計建議與合作方案。",
+    "article_cta_button": "專案洽詢"
+  },
+  "site_url": "",
+  "share_image": "images/share.jpg",
+  "city": "台北市",
+  "opening_hours": "Mo-Fr 10:00-18:00",
+  "slide_min": 4,
+  "slide_max": 6,
+  "google_verification": "",
+  "ga4_id": ""
+}

@@ -1,0 +1,74 @@
+{
+  "intro": "",
+  "items": [
+    {
+      "title": "LOGO 設計",
+      "desc": "品牌標誌作品集",
+      "category": "品牌識別",
+      "images": [
+        "images/uploads/logo-01.jpg",
+        "images/uploads/logo-02.jpg",
+        "images/uploads/logo-03.jpg",
+        "images/uploads/logo-04.jpg",
+        "images/uploads/logo-05.jpg",
+        "images/uploads/logo-06.jpg",
+        "images/uploads/logo-07.jpg"
+      ]
+    },
+    {
+      "title": "名片設計",
+      "desc": "名片設計作品集",
+      "category": "名片",
+      "images": [
+        "images/uploads/card-01.jpg",
+        "images/uploads/card-02.jpg",
+        "images/uploads/card-03.jpg",
+        "images/uploads/card-04.jpg",
+        "images/uploads/card-05.jpg",
+        "images/uploads/card-06.jpg",
+        "images/uploads/card-07.jpg",
+        "images/uploads/card-08.jpg",
+        "images/uploads/card-09.jpg",
+        "images/uploads/card-10.jpg",
+        "images/uploads/card-11.jpg",
+        "images/uploads/card-12.jpg",
+        "images/uploads/card-13.jpg",
+        "images/uploads/card-14.jpg",
+        "images/uploads/card-15.jpg",
+        "images/uploads/card-16.jpg",
+        "images/uploads/card-17.jpg",
+        "images/uploads/card-18.jpg",
+        "images/uploads/card-19.jpg"
+      ]
+    },
+    {
+      "title": "海報設計",
+      "desc": "活動海報與公益 DM",
+      "category": "視覺傳達",
+      "images": [
+        "images/uploads/poster-01.jpg",
+        "images/uploads/poster-02.jpg"
+      ]
+    },
+    {
+      "title": "書籍封面設計",
+      "desc": "臺灣藝術設計年鑑",
+      "category": "書籍",
+      "images": [
+        "images/uploads/book-03.jpg",
+        "images/uploads/book-04.jpg",
+        "images/uploads/book-01.jpg",
+        "images/uploads/book-02.jpg"
+      ]
+    },
+    {
+      "title": "其他設計",
+      "desc": "喜帖、證書等印刷品",
+      "category": "印刷品",
+      "images": [
+        "images/uploads/other-01.jpg",
+        "images/uploads/other-02.jpg"
+      ]
+    }
+  ]
+}

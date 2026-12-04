@@ -1,0 +1,269 @@
+backend:
+  name: git-gateway
+  branch: main
+
+locale: zh_Hant
+
+# 上傳的圖片存放位置
+media_folder: images/uploads
+public_folder: images/uploads
+
+collections:
+  - name: site
+    label: 網站內容
+    editor:
+      preview: false
+    files:
+      - name: settings
+        label: 網站設定（名稱、Logo、選單、標題、按鈕、頁尾）
+        file: content/site.json
+        fields:
+          - { name: page_title, label: 網站標題（瀏覽器分頁與 Google 搜尋結果的標題，建議 30 字內）, widget: string }
+          - { name: description, label: 網站簡介（Google 搜尋結果下方的說明，建議 80–120 字）, widget: text, required: false }
+          - { name: site_url, label: 正式網址（例：https://sanse.studio，綁好網域後再填；留空會用 Netlify 網址）, widget: string, required: false }
+          - { name: share_image, label: 分享預覽圖（貼到 LINE/Facebook 時顯示，建議 1200×630；留空用第一張作品圖）, widget: image, required: false }
+          - { name: city, label: 所在城市（給 Google 的工作室資料）, widget: string, required: false }
+          - { name: google_verification, label: Google Search Console 驗證碼（只填 content 引號裡的那串）, widget: string, required: false }
+          - { name: ga4_id, label: Google Analytics GA4 評估 ID（例：G-XXXXXXXXXX，留空不追蹤）, widget: string, required: false }
+          - { name: opening_hours, label: 營業時間（給 Google 的格式，例：Mo-Fr 10:00-18:00）, widget: string, required: false }
+          - { name: brand_name, label: 網站名稱（左上角大字）, widget: string }
+          - { name: brand_sub, label: 網站副名稱（左上角小字）, widget: string, required: false }
+          - { name: logo, label: Logo 圖片（上傳後取代左上角文字，可留空）, widget: image, required: false }
+          - name: nav
+            label: 最上方選單
+            widget: list
+            summary: "{{fields.label}}"
+            fields:
+              - { name: label, label: 顯示文字, widget: string }
+              - name: target
+                label: 連到哪一區
+                widget: select
+                options:
+                  - { label: 首頁開頭, value: home }
+                  - { label: 服務與價格, value: services }
+                  - { label: 精選作品, value: works }
+                  - { label: 合作流程, value: process }
+                  - { label: 關於我們, value: about }
+                  - { label: 常見問題, value: qa }
+                  - { label: 文章專欄（下拉選單）, value: articles }
+                  - { label: 專案洽詢表單, value: inquiry }
+                  - { label: 聯絡, value: contact }
+          - { name: slide_min, label: 作品輪播最短秒數, widget: number, value_type: float, min: 1, step: 0.5 }
+          - { name: slide_max, label: 作品輪播最長秒數（每次在最短和最長之間隨機）, widget: number, value_type: float, min: 1, step: 0.5 }
+          - { name: footer_left, label: 頁尾左側文字, widget: string, required: false }
+          - { name: footer_right, label: 頁尾右側文字, widget: string, required: false }
+          - name: labels
+            label: 各區標題與按鈕文字
+            widget: object
+            collapsed: true
+            fields:
+              - { name: hero_button_1, label: 首頁按鈕 1, widget: string }
+              - { name: hero_button_2, label: 首頁按鈕 2, widget: string }
+              - { name: services_title, label: 服務區標題, widget: string }
+              - { name: services_list_title, label: 服務清單標題, widget: string }
+              - { name: services_list_hint, label: 服務清單提示, widget: string, required: false }
+              - { name: ask_price, label: 沒填價格時顯示, widget: string }
+              - { name: ask_button, label: 服務字卡按鈕, widget: string }
+              - { name: works_title, label: 作品區標題, widget: string }
+              - { name: process_title, label: 流程區標題, widget: string }
+              - { name: faq_title, label: 常見問題標題, widget: string }
+              - { name: line_label, label: LINE 欄位標籤, widget: string }
+              - { name: email_label, label: Email 欄位標籤, widget: string }
+              - { name: email_subject, label: 寄信預設主旨, widget: string, required: false }
+              - { name: facebook_label, label: Facebook 欄位標籤, widget: string }
+              - { name: articles_label, label: 文章專欄名稱, widget: string }
+              - { name: more_articles, label: 文章頁「更多文章」標題, widget: string }
+              - { name: article_cta_title, label: 文章結尾洽詢區標題, widget: string }
+              - { name: article_cta_text, label: 文章結尾洽詢區說明, widget: text }
+              - { name: article_cta_button, label: 文章結尾洽詢按鈕, widget: string }
+
+      - name: works
+        label: 精選作品
+        file: content/works.json
+        fields:
+          - { name: intro, label: 區塊說明（可留空）, widget: string, required: false }
+          - name: items
+            label: 作品（拖曳可調整順序）
+            label_singular: 作品
+            widget: list
+            summary: "{{fields.title}}｜{{fields.category}}"
+            fields:
+              - { name: title, label: 作品名稱, widget: string }
+              - { name: desc, label: 一句說明, widget: string, required: false }
+              - { name: category, label: 類別（例：品牌識別）, widget: string, required: false }
+              - name: images
+                label: 圖片（可多張，會自動輪播；第一張是封面，建議 4:3、寬 1600px）
+                widget: list
+                required: false
+                field: { name: image, label: 圖片, widget: image }
+
+      - name: home
+        label: 首頁開頭
+        file: content/home.json
+        fields:
+          - { name: sub, label: 大標題上方小字（這行是網頁的 H1，建議包含品牌名與主要服務）, widget: string, required: false }
+          - { name: hero_title, label: 大標題（按 Enter 換行）, widget: text }
+          - { name: hero_text, label: 介紹文字（空一行＝新段落）, widget: text }
+          - name: facts
+            label: 三個數字
+            widget: list
+            summary: "{{fields.value}} {{fields.label}}"
+            fields:
+              - { name: value, label: 數字, widget: string }
+              - { name: label, label: 說明, widget: string }
+
+      - name: services
+        label: 服務與價格
+        file: content/services.json
+        fields:
+          - { name: intro, label: 區塊說明, widget: text }
+          - name: items
+            label: 服務項目（第一項會預設顯示在左邊字卡）
+            label_singular: 服務
+            widget: list
+            summary: "{{fields.name}}　{{fields.price}}"
+            fields:
+              - { name: name, label: 服務名稱, widget: string }
+              - { name: desc, label: 簡短說明, widget: string }
+              - { name: price, label: 價格（例：NT$23,900；留空會顯示「依需求報價」）, widget: string, required: false }
+              - { name: suffix, label: 價格後綴（例：起）, widget: string, required: false }
+              - name: rows
+                label: 方案內容（可留空）
+                widget: list
+                required: false
+                summary: "{{fields.label}}：{{fields.value}}"
+                fields:
+                  - { name: label, label: 項目, widget: string }
+                  - { name: value, label: 內容, widget: string }
+              - { name: note, label: 備註, widget: text, required: false }
+              - { name: extras_title, label: 加購區標題（例：加購與追加）, widget: string, required: false }
+              - name: extras
+                label: 加購與追加項目（可留空）
+                widget: list
+                required: false
+                summary: "{{fields.label}}：{{fields.value}}"
+                fields:
+                  - { name: label, label: 項目, widget: string }
+                  - { name: value, label: 價格, widget: string }
+              - name: flow
+                label: 服務流程圖（可留空）
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { name: title, label: 流程標題（例：LOGO 商標設計流程）, widget: string, required: false }
+                  - name: start
+                    label: 開頭步驟（由上往下）
+                    widget: list
+                    required: false
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { name: label, label: 小標（例：方案 A，可留空）, widget: string, required: false }
+                      - { name: title, label: 標題, widget: string }
+                      - { name: desc, label: 說明或價格（可留空）, widget: text, required: false }
+                      - { name: highlight, label: 加底色強調, widget: boolean, default: false, required: false }
+                  - { name: accept_title, label: 左欄標題（例：滿意初稿）, widget: string, required: false }
+                  - name: accept
+                    label: 左欄步驟
+                    widget: list
+                    required: false
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { name: label, label: 小標（例：方案 A，可留空）, widget: string, required: false }
+                      - { name: title, label: 標題, widget: string }
+                      - { name: desc, label: 說明或價格（可留空）, widget: text, required: false }
+                      - { name: highlight, label: 加底色強調, widget: boolean, default: false, required: false }
+                  - { name: decline_title, label: 右欄標題（例：不滿意初稿）, widget: string, required: false }
+                  - name: decline
+                    label: 右欄步驟
+                    widget: list
+                    required: false
+                    summary: "{{fields.label}} {{fields.title}}"
+                    fields:
+                      - { name: label, label: 小標（例：方案 A，可留空）, widget: string, required: false }
+                      - { name: title, label: 標題, widget: string }
+                      - { name: desc, label: 說明或價格（可留空）, widget: text, required: false }
+                      - { name: highlight, label: 加底色強調, widget: boolean, default: false, required: false }
+                  - { name: note, label: 流程下方備註, widget: string, required: false }
+          - { name: footnote, label: 底部說明, widget: string, required: false }
+
+      - name: process
+        label: 合作流程
+        file: content/process.json
+        fields:
+          - name: steps
+            label: 步驟
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: 步驟名稱, widget: string }
+              - { name: desc, label: 說明, widget: text }
+
+      - name: about
+        label: 關於我們
+        file: content/about.json
+        fields:
+          - { name: title, label: 標題, widget: string }
+          - { name: lead, label: 引言（大字）, widget: string, required: false }
+          - { name: text, label: 介紹文字（空一行＝新段落）, widget: text }
+          - { name: tags_label, label: 專長標題（例：設計專長）, widget: string, required: false }
+          - name: members
+            label: 設計師
+            widget: list
+            summary: "{{fields.name}}｜{{fields.role}}"
+            fields:
+              - { name: role, label: 職稱, widget: string }
+              - { name: name, label: 名字, widget: string }
+              - { name: bio, label: 介紹（空一行＝新段落）, widget: text }
+              - { name: tags, label: 專長標籤, widget: list, required: false }
+
+      - name: faq
+        label: 常見問題
+        file: content/faq.json
+        fields:
+          - { name: intro, label: 區塊說明, widget: string, required: false }
+          - name: items
+            label: 問答
+            widget: list
+            summary: "{{fields.q}}"
+            fields:
+              - { name: q, label: 問題, widget: string }
+              - { name: a, label: 回答, widget: text }
+
+      - name: contact
+        label: 聯絡資訊與洽詢表單
+        file: content/contact.json
+        fields:
+          - { name: title, label: 大標題, widget: string }
+          - { name: title_en, label: 英文副標, widget: string, required: false }
+          - { name: lead, label: 引言, widget: string, required: false }
+          - { name: text, label: 說明文字, widget: text }
+          - { name: hours, label: 服務時間, widget: string, required: false }
+          - { name: line, label: LINE ID（例：@290ereyc）, widget: string, required: false }
+          - { name: email, label: Email, widget: string, required: false }
+          - { name: facebook, label: Facebook 網址（https:// 開頭，留空不顯示）, widget: string, required: false }
+          - { name: form_title, label: 表單標題, widget: string }
+          - { name: form_title_en, label: 表單英文副標, widget: string, required: false }
+          - { name: budgets, label: 預算選項, widget: list, required: false }
+          - { name: form_success, label: 送出成功後顯示的文字, widget: string }
+
+  - name: posts
+    label: 文章專欄
+    label_singular: 文章
+    folder: content/posts
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{fields.date}}｜{{fields.title}}"
+    sortable_fields: [date, title]
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: 文章標題（也是 Google 搜尋標題）, widget: string }
+      - { name: slug, label: 網址代稱（英文小寫與連字號，例：logo-design-cost；建立後請勿更改）, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '只能使用英文小寫、數字與連字號'] }
+      - { name: date, label: 發布日期, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: description, label: 搜尋摘要（Google 搜尋結果下方的說明，建議 80–120 字）, widget: text }
+      - { name: cover, label: 封面圖（選填，也會用在分享預覽）, widget: image, required: false }
+      - { name: draft, label: 草稿（勾選後不會出現在網站上）, widget: boolean, default: false, required: false }
+      - { name: body, label: 內文（可加小標題、清單、粗體、連結、圖片）, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image] }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章專欄｜山色設計事務所</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#f3f0ea">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!--SEO-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" id="brand" href="index.html" aria-label="首頁"></a>
+    <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="nav"><span class="bars" aria-hidden="true"></span><span class="mlabel">選單</span></button>
+    <nav id="nav" aria-label="主選單"></nav>
+  </div>
+</header>
+
+<main class="band art">
+  <div class="in">
+    <nav class="crumb" id="crumb" aria-label="麵包屑"></nav>
+    <article>
+      <header class="ahead">
+        <p class="kicker" id="aKicker"></p>
+        <h1 id="aTitle"></h1>
+        <p class="adate"><time id="aDate"></time></p>
+      </header>
+      <figure class="acover" id="aCover"></figure>
+      <div class="body" id="aBody"></div>
+    </article>
+    <aside class="acta" id="aCta"></aside>
+    <section class="amore">
+      <h2 id="aMoreTitle"></h2>
+      <ul id="aMore"></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="band" style="padding-block:28px">
+  <div class="in"><span id="fl"></span><span id="fr"></span></div>
+</footer>
+
+<script src="render.js"></script>
+<script src="ui.js"></script>
+<script>
+{
+// 本機或預覽時讀取內容；發布版已經寫進網頁
+if(!document.documentElement.hasAttribute('data-built')){
+  const R=window.RENDER,$=id=>document.getElementById(id);
+  const slug=new URLSearchParams(location.search).get('p')||'';
+  const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  Promise.all([get('site'),get('posts'),/^[a-z0-9-]+$/.test(slug)?get('posts/'+slug):Promise.resolve({})]).then(([site,posts,post])=>{
+    const d={site,posts:Array.isArray(posts)?posts:[],__base:'index.html'};
+    if(!post||!post.title){$('aTitle').textContent='找不到這篇文章';$('aBody').innerHTML='<p><a href="index.html">回到首頁</a></p>';return}
+    const s=R.article(d,post);
+    for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
+    if(!s.aCover)$('aCover').remove();
+    document.title=post.title+'｜'+(site.brand_sub||site.brand_name||'');
+  });
+}
+}
+</script>
+</body>
+</html>

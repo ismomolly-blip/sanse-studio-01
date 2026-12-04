@@ -1,0 +1,21 @@
+{
+  "title": "讓我們從一場對話開始。",
+  "title_en": "LET'S CREATE SOMETHING MEANINGFUL.",
+  "lead": "每一個品牌，都有值得被理解的故事。",
+  "text": "歡迎與我們分享您的品牌理念、設計需求與專案規劃，山色將依據您的需求提供適切的設計建議與合作方案。",
+  "hours": "服務時間：週一至週五 10:00–18:00（週末休息）",
+  "line": "@290ereyc",
+  "email": "info.sanse.design@gmail.com",
+  "facebook": "",
+  "form_title": "專案洽詢表單",
+  "form_title_en": "PROJECT INQUIRY",
+  "budgets": [
+    "NT$10,000 以下",
+    "NT$10,000 ~ 30,000",
+    "NT$30,000 ~ 50,000",
+    "NT$50,000 ~ 100,000",
+    "NT$100,000 以上",
+    "尚未確定"
+  ],
+  "form_success": "已收到您的洽詢，我們會盡快以 Email 與您聯繫。"
+}
