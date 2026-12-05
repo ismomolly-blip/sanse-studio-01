@@ -93,10 +93,15 @@ collections:
             summary: "{{fields.title}}｜{{fields.category}}"
             fields:
               - { name: title, label: 作品名稱, widget: string }
+              - { name: slug, label: 作品頁網址代稱（英文小寫與 -，例：logo-design；網址為 /works/代稱/，上線後請勿再改）, widget: string, pattern: ['^[a-z0-9-]+$', '只能用英文小寫、數字與 -'] }
               - { name: desc, label: 一句說明, widget: string, required: false }
               - { name: category, label: 類別（例：品牌識別）, widget: string, required: false }
+              - { name: service_page, label: 對應服務專頁代稱（例：logo-design，留空則連到首頁服務區）, widget: string, required: false }
+              - { name: related_posts, label: 相關文章（填文章網址代稱）, widget: list, required: false }
+              - { name: body, label: 作品頁說明（選填：設計理念、委託背景、使用場合等，請依真實案例撰寫）, widget: markdown, required: false, buttons: [bold, link, heading-two, bulleted-list], editor_components: [] }
+              - { name: seo_description, label: 作品頁 Google 搜尋說明（選填，留空自動產生）, widget: text, required: false }
               - name: images
-                label: 圖片（可多張，會自動輪播；第一張是封面，建議 4:3、寬 1600px）
+                label: 圖片（可多張，會自動輪播；第一張是封面，建議 4:3、寬 1600px；上傳前請用英文描述檔名，例：logo-design-cafe-01.jpg）
                 widget: list
                 required: false
                 field: { name: image, label: 圖片, widget: image }

@@ -58,6 +58,19 @@ if(!document.documentElement.hasAttribute('data-built')){
   const R=window.RENDER,$=id=>document.getElementById(id);
   const slug=new URLSearchParams(location.search).get('p')||'';
   const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const pg=new URLSearchParams(location.search).get('page');
+  if(pg==='articles'){Promise.all(['site','posts','pages'].map(get)).then(([site,posts,pages])=>{const s=R.articlesIndex({site,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'});for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}const c=$('aCover');if(c)c.remove();const t=document.querySelector('.adate');if(t)t.remove();document.title=(site.labels&&site.labels.articles_label||'文章專欄')+'｜'+(site.brand_sub||'')})}else
+  if(pg==='work'||pg==='works'){
+    Promise.all(['site','works','posts','pages'].map(get)).then(([site,works,posts,pages])=>{
+      const d={site,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'};
+      let s;
+      if(pg==='works')s=R.worksIndex(d);
+      else{const w=R.works(d).find(x=>x.slug===slug);if(!w){$('aTitle').textContent='找不到這個作品';return}s=R.workPage(d,w);document.title=w.title+'作品｜'+(site.brand_sub||site.brand_name||'')}
+      for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
+      ['aCover'].forEach(id=>$(id)&&$(id).remove());const t=document.querySelector('.adate');if(t)t.remove();
+      if(pg==='works')document.title='作品集｜'+(site.brand_sub||site.brand_name||'');
+    });
+  }else
   if(new URLSearchParams(location.search).get('page')==='svc'&&/^[a-z0-9-]+$/.test(slug)){
     Promise.all(['site','services','works','posts','pages'].map(get).concat([get('pages/'+slug)])).then(([site,services,works,posts,pages,pg])=>{
       const d={site,services,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'};

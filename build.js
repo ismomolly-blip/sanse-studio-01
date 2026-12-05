@@ -91,7 +91,12 @@ const setTitle = (html, title, desc) => html
 const works = R.works(data);
 const shareImg = abs(R.safeImg(site.share_image) || (works.find(w => w.imgs.length) || { imgs: [] }).imgs[0]);
 const logoUrl = abs(R.safeImg(site.logo) || 'images/logo.png');
-const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/' : undefined, logo: logoUrl || undefined };
+// 結構化資料：同一個商家節點（@id）在每頁共用
+const orgId = base ? base + '/#organization' : undefined;
+const siteId = base ? base + '/#website' : undefined;
+const areaServed = [{ '@type': 'City', name: '台北市' }, { '@type': 'City', name: '新北市' }, { '@type': 'Country', name: '台灣' }];
+const orgRef = { '@type': 'ProfessionalService', '@id': orgId, name: siteName, url: base ? base + '/' : undefined, logo: logoUrl || undefined, image: logoUrl || undefined };
+const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: item || undefined })) });
 
 // ---------- 首頁 ----------
 {
@@ -103,7 +108,7 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
   const price = p => { const n = String(p || '').replace(/[^\d.]/g, ''); return n ? Number(n) : null; };
   const items = data.services.items || [];
   const org = {
-    '@context': 'https://schema.org', '@type': 'ProfessionalService',
+    '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': orgId,
     name: [site.brand_sub, site.brand_name].filter(Boolean).join(' '),
     alternateName: site.brand_name || undefined,
     description: desc || undefined,
@@ -112,7 +117,8 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
     logo: logoUrl || undefined,
     email: ct.email || undefined,
     address: site.city ? { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TW' } : undefined,
-    areaServed: { '@type': 'Country', name: '台灣' },
+    areaServed,
+    foundingDate: (data.home.facts || []).map(f => String(f.value || '')).find(v => /^(19|20)\d\d$/.test(v)) || undefined,
     openingHours: site.opening_hours || undefined,
     priceRange: (() => { const v = items.map(s => price(s.price)).filter(Boolean); return v.length ? `NT$${Math.min(...v).toLocaleString('en-US')} 起` : undefined; })(),
     knowsAbout: items.map(s => s.name),
@@ -128,7 +134,7 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
     }
   };
   if (!org.sameAs.length) delete org.sameAs;
-  const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, alternateName: site.brand_name || undefined, url: base ? base + '/' : undefined, inLanguage: 'zh-Hant-TW' };
+  const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': siteId, publisher: { '@id': orgId }, name: siteName, alternateName: site.brand_name || undefined, url: base ? base + '/' : undefined, inLanguage: 'zh-Hant-TW' };
   const ld = [webSite, org];
   const faq = (data.faq.items || []).filter(q => q.q && q.a);
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) });
@@ -162,7 +168,7 @@ for (const p of fullPosts.filter(p => !p.draft)) {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: '首頁', item: base ? base + '/' : undefined },
-        { '@type': 'ListItem', position: 2, name: R.L(site, 'articles_label', '文章專欄') },
+        { '@type': 'ListItem', position: 2, name: R.L(site, 'articles_label', '文章專欄'), item: base ? base + '/articles/' : undefined },
         { '@type': 'ListItem', position: 3, name: p.title, item: url || undefined }
       ]
     }
@@ -189,8 +195,8 @@ for (const pg of fullPages.filter(p => !p.draft)) {
   const service = {
     '@context': 'https://schema.org', '@type': 'Service',
     name: pg.title, serviceType: pg.service || pg.title, description: desc || undefined, url: url || undefined,
-    provider: { ...orgRef, '@type': 'ProfessionalService', address: site.city ? { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TW' } : undefined },
-    areaServed: { '@type': 'Country', name: '台灣' }, image: pics.length ? pics : undefined
+    provider: orgRef,
+    areaServed, image: pics.length ? pics : undefined
   };
   const v = (n => n ? Number(n) : null)(String(svc.price || '').replace(/[^\d.]/g, ''));
   if (v) service.offers = { '@type': 'Offer', priceCurrency: 'TWD', price: v, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'TWD', minPrice: v }, url: url || undefined };
@@ -209,6 +215,66 @@ for (const pg of fullPages.filter(p => !p.draft)) {
   fs.writeFileSync(path.join(OUT, pg.slug, 'index.html'), html);
 }
 
+// ---------- 文章專欄總覽 ----------
+{
+  const sec = R.articlesIndex(data);
+  let html = fill(tpl, sec)
+    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
+    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  const label = R.L(site, 'articles_label', '文章專欄');
+  const title = `${label}｜LOGO 設計、商標與品牌識別知識｜${siteName}`;
+  const desc = `${siteName}${label}：LOGO 設計費用、商標註冊、名片紙材與品牌識別等實用文章，共 ${livePosts.length} 篇，幫助你在委託設計前做好準備。`;
+  const url = base ? base + '/articles/' : '';
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: label, description: desc, url: url || undefined, inLanguage: 'zh-Hant-TW', publisher: orgRef,
+    blogPost: livePosts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: base ? `${base}/articles/${p.slug}/` : undefined, datePublished: p.date || undefined })) },
+    crumbs([['首頁', base ? base + '/' : ''], [label, url]])];
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: shareImg, type: 'website', ld }));
+  fs.mkdirSync(path.join(OUT, 'articles'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'articles', 'index.html'), html);
+}
+
+// ---------- 作品案例頁與作品集 ----------
+const liveWorks = works.filter(w => w.imgs.length);
+for (const w of liveWorks) {
+  const sec = R.workPage(data, w);
+  let html = fill(tpl, sec)
+    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
+    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  const name = w.title + (/作品/.test(w.title) ? '' : '作品');
+  const title = `${name}｜${w.desc ? w.desc + '｜' : ''}${siteName}`;
+  const desc = w.seo_description || `${siteName}的${w.title}作品${w.desc ? '：' + w.desc : ''}，共 ${w.imgs.length} 張。台北設計工作室，提供原創、客製化的${w.title.replace(/設計$/, '')}設計。`;
+  const url = base ? `${base}/works/${w.slug}/` : '';
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name, description: desc, url: url || undefined,
+    inLanguage: 'zh-Hant-TW', isPartOf: siteId ? { '@id': siteId } : undefined, about: w.category || undefined,
+    creator: orgRef,
+    mainEntity: { '@type': 'ImageGallery', name, image: w.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: R.workAlt(w, n, site), creator: { '@id': orgId } })) }
+  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品集'), base ? base + '/works/' : ''], [w.title, url]])];
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: abs(w.imgs[0]), type: 'website', ld }));
+  fs.mkdirSync(path.join(OUT, 'works', w.slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'works', w.slug, 'index.html'), html);
+}
+{
+  const sec = R.worksIndex(data);
+  let html = fill(tpl, sec)
+    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
+    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  const title = `作品集｜LOGO、名片、海報與書籍設計作品｜${siteName}`;
+  const desc = `${siteName}作品集：${liveWorks.map(w => w.title).join('、')}。台北設計工作室，每件作品皆為原創客製設計。`;
+  const url = base ? base + '/works/' : '';
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: '作品集', description: desc, url: url || undefined, inLanguage: 'zh-Hant-TW',
+    isPartOf: siteId ? { '@id': siteId } : undefined, creator: orgRef,
+    hasPart: liveWorks.map(w => ({ '@type': 'CollectionPage', name: w.title, url: base ? `${base}/works/${w.slug}/` : undefined }))
+  }, crumbs([['首頁', base ? base + '/' : ''], ['作品集', url]])];
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: shareImg, type: 'website', ld }));
+  fs.mkdirSync(path.join(OUT, 'works'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'works', 'index.html'), html);
+}
+
 // ---------- 隱私權政策頁 ----------
 {
   const sec = R.privacyPage(data, privacy);
@@ -219,13 +285,15 @@ for (const pg of fullPages.filter(p => !p.draft)) {
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   const title = `${privacy.title || '隱私權政策'}｜${siteName}`;
   const desc = `${siteName}如何蒐集、使用與保護您的個人資料，以及 Cookie 與 Google Analytics 流量統計的說明。`;
-  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url: base ? base + '/privacy/' : '', image: shareImg, type: 'website' }));
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url: base ? base + '/privacy/' : '', image: shareImg, type: 'website', ld: [crumbs([['首頁', base ? base + '/' : ''], [privacy.title || '隱私權政策', base ? base + '/privacy/' : '']])] }));
   fs.mkdirSync(path.join(OUT, 'privacy'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'privacy', 'index.html'), html);
 }
 
 // ---------- 其他檔案 ----------
-for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js', 'article.html', 'favicon.svg', 'apple-touch-icon.png']) {
+// 預覽用的 article.html 不給搜尋引擎收錄（正式頁面都已產生成靜態網頁）
+fs.writeFileSync(path.join(OUT, 'article.html'), read('article.html').replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow">\n<meta name="viewport"'));
+for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js', '_redirects', 'favicon.svg', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 }
 for (const d of ['content', 'images', 'admin']) {
@@ -247,7 +315,9 @@ const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `# 最後發布：${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
-  const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('');
+  const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('') +
+    `<url><loc>${esc(base)}/works/</loc><lastmod>${today}</lastmod></url><url><loc>${esc(base)}/articles/</loc><lastmod>${today}</lastmod></url>` +
+    liveWorks.map(w => `<url><loc>${esc(`${base}/works/${w.slug}/`)}</loc><lastmod>${today}</lastmod>${w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('');
   const arts = svcs + `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod>${imgs}</url>${arts}</urlset>\n`);

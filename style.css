@@ -284,6 +284,26 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .sfaq summary::after{content:"+";color:var(--orD);font-weight:300;font-size:20px;line-height:1}
 .sfaq details[open] summary::after{content:"−"}
 .sfaq details p{margin:10px 0 0;color:var(--soft)}
-#price .more{display:inline-block;margin:18px 0 0;color:var(--orD);text-decoration:underline;text-underline-offset:4px;font-size:15px;letter-spacing:.04em}
+#price .more{display:block;width:fit-content;margin:18px 0 0;color:var(--orD);text-decoration:underline;text-underline-offset:4px;font-size:15px;letter-spacing:.04em}
 #price .more+.btn{margin-top:14px}
 @media(max-width:520px){.sgal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 作品案例頁、作品集與文章總覽 */
+.wmeta{font-size:14px;color:var(--soft);letter-spacing:.04em}
+.wgal{display:grid;gap:12px;margin:24px 0}
+.wgal figure{margin:0}.wgal img{display:block;width:100%;height:auto;border-radius:4px;background:var(--tint);margin:0}
+.slink{margin:18px 0}.slink a{color:var(--orD);text-decoration:underline;text-underline-offset:4px}
+.wlist,.alist{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:16px}
+.wlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wlist a{display:grid;gap:4px;color:inherit;text-decoration:none}
+.wlist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:var(--tint);margin:0 0 6px}
+.wlist .wt{font-weight:500;font-size:17px}.wlist .wc{font-size:13px;color:var(--soft)}
+.wlist a:hover .wt{text-decoration:underline;text-underline-offset:4px}
+.alist li{border-bottom:1px solid var(--line);padding-bottom:16px}
+.alist a{display:grid;gap:4px;color:inherit;text-decoration:none}
+.alist time{font-size:13px;color:var(--soft)}.alist .at{font-weight:500;font-size:17px}.alist .ad{font-size:14px;color:var(--soft)}
+.alist a:hover .at{text-decoration:underline;text-underline-offset:4px}
+.w figcaption h3 a{color:inherit;text-decoration:none}.w figcaption h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.lbLink{color:inherit;text-decoration:underline;text-underline-offset:4px;margin-left:auto}
+@media(max-width:520px){.wlist{grid-template-columns:1fr}}
+.body .wlist,.body .alist{padding-left:0}.body .wlist li,.body .alist li{margin-bottom:0}
