@@ -58,6 +58,17 @@ if(!document.documentElement.hasAttribute('data-built')){
   const R=window.RENDER,$=id=>document.getElementById(id);
   const slug=new URLSearchParams(location.search).get('p')||'';
   const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  if(new URLSearchParams(location.search).get('page')==='svc'&&/^[a-z0-9-]+$/.test(slug)){
+    Promise.all(['site','services','works','posts','pages'].map(get).concat([get('pages/'+slug)])).then(([site,services,works,posts,pages,pg])=>{
+      const d={site,services,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'};
+      if(!pg||!pg.title){$('aTitle').textContent='找不到這個頁面';return}
+      const s=R.svcPage(d,pg);
+      for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
+      if(!s.aCover)$('aCover').remove();else $('aCover').classList.add('sgalw');
+      const t=document.querySelector('.adate');if(t)t.remove();
+      document.title=pg.seo_title||pg.title;
+    });
+  }else
   if(new URLSearchParams(location.search).get('page')==='privacy'){
     Promise.all([get('site'),get('privacy')]).then(([site,pv])=>{
       const s=R.privacyPage({site,__base:'index.html'},pv);

@@ -263,6 +263,42 @@ collections:
           - { name: banner_accept, label: 同意按鈕文字, widget: string }
           - { name: banner_decline, label: 不同意按鈕文字, widget: string }
 
+  - name: pages
+    label: 服務專頁（SEO 關鍵字頁）
+    label_singular: 服務專頁
+    folder: content/pages
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{fields.title}}（/{{fields.slug}}/）"
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: 頁面大標題（H1，放主要關鍵字，例：LOGO 設計・商標設計）, widget: string }
+      - { name: slug, label: 網址代稱（英文小寫與 -，例：logo-design；上線後請勿再改）, widget: string, pattern: ['^[a-z0-9-]+$', '只能用英文小寫、數字與 -'] }
+      - { name: nav_label, label: 頁尾連結文字, widget: string, required: false }
+      - { name: order, label: 排序（數字小的在前）, widget: number, value_type: int, required: false }
+      - { name: draft, label: 草稿（勾選後不發布）, widget: boolean, default: false, required: false }
+      - { name: seo_title, label: Google 搜尋標題（建議 30 字內，關鍵字放前面）, widget: string }
+      - { name: description, label: Google 搜尋說明（建議 80–120 字）, widget: text }
+      - { name: kicker, label: 標題上方英文小字, widget: string, required: false }
+      - { name: service, label: 對應的服務項目（需與「服務項目」名稱完全相同，會帶入價格與規格，並在該服務卡顯示連結）, widget: string, required: false }
+      - { name: works_category, label: 顯示哪個作品類別的圖片（需與作品「類別」相同，留空不顯示）, widget: string, required: false }
+      - { name: intro, label: 開場引言, widget: text }
+      - { name: body, label: 內文（## 開頭為小標題，- 開頭為清單，可用工具列加入連結）, widget: markdown, buttons: [bold, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }
+      - name: faq
+        label: 常見問題（會出現在 Google 搜尋結果的問答資料中）
+        widget: list
+        required: false
+        summary: "{{fields.q}}"
+        fields:
+          - { name: q, label: 問題, widget: string }
+          - { name: a, label: 回答, widget: text }
+      - { name: related_posts, label: 延伸閱讀文章（填文章網址代稱）, widget: list, required: false }
+      - { name: cta_title, label: 頁尾洽詢區標題, widget: string, required: false }
+      - { name: cta_text, label: 頁尾洽詢區說明, widget: text, required: false }
+
   - name: posts
     label: 文章專欄
     label_singular: 文章

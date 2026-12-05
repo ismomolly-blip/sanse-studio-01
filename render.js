@@ -74,7 +74,10 @@
       (fl.note ? `<p class="fnote">${esc(fl.note)}</p>` : '') + `</div>`;
   }
 
-  function card(site, f) {
+  const pageUrl = (slug, built) => built ? `/${slug}/` : `article.html?page=svc&p=${encodeURIComponent(slug)}`;
+  const pages = d => (Array.isArray(d.pages) ? d.pages : []).filter(p => p && p.slug && !p.draft).sort((a, b) => (a.order || 99) - (b.order || 99));
+
+  function card(site, f, built, pgs) {
     return `<h3>${esc(f.name)}</h3>` +
       (f.price ? `<div class="big num">${esc(f.price)}<small style="font-size:18px"> ${esc(f.suffix)}</small></div>` : `<div class="big ask">${esc(L(site, 'ask_price', '依需求報價'))}</div>`) +
       (f.desc ? `<p class="desc">${esc(f.desc)}</p>` : '') +
@@ -82,6 +85,7 @@
       ((f.extras || []).length ? `<div class="extras"><p class="xtitle">${esc(f.extras_title || '加購與追加')}</p><ul>${f.extras.map(r => `<li><span>${esc(r.label)}</span><span class="num">${esc(r.value)}</span></li>`).join('')}</ul></div>` : '') +
       (f.note ? `<p class="note">${esc(f.note)}</p>` : '') +
       flow(f.flow) +
+      (() => { const pg = (pgs || []).find(p => p.service === f.name); return pg ? `<a class="more" href="${esc(pageUrl(pg.slug, built))}">${esc(L(site, 'service_more', '看完整介紹與作品'))}<span aria-hidden="true"> →</span></a>` : ''; })() +
       `<a class="btn go" href="#inquiry">${esc(L(site, 'ask_button', '詢問這項服務'))}</a>`;
   }
 
@@ -108,7 +112,7 @@
       facts: (home.facts || []).map(f => `<div><b class="num">${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join(''),
       svcTitle: esc(L(site, 'services_title', '服務項目與價格')), svcIntro: esc(svc.intro),
       svcListTitle: esc(L(site, 'services_list_title', '全部服務')), svcListHint: esc(L(site, 'services_list_hint', '')),
-      price: items[0] ? card(site, items[0]) : '',
+      price: items[0] ? card(site, items[0], !!d.__built, pages(d)) : '',
       svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p></button>`).join(''),
       svcFoot: esc(svc.footnote),
       worksTitle: esc(L(site, 'works_title', '精選作品')), worksIntro: esc(wk.intro),
@@ -136,26 +140,52 @@
       fService: `<option value="">請選擇服務項目</option>` + items.map(s => `<option>${esc(s.name)}</option>`).join('') + `<option>其他</option>`,
       fBudget: (ct.budgets || []).map(b => `<label><input type="radio" name="budget" value="${esc(b)}"> ${esc(b)}</label>`).join(''),
       ways: contactWays(site, ct).map(w => `<a class="way" href="${esc(w[2])}" target="_blank" rel="noopener"><span><small>${esc(w[0])}</small><b>${esc(w[1])}</b></span><span aria-hidden="true">→</span></a>`).join(''),
-      fl: esc(site.footer_left), fr: footRight(site, !!d.__built),
+      fl: esc(site.footer_left), fr: footRight(site, !!d.__built, pages(d)),
       fPriv: `${esc(L(site, 'form_privacy', '送出即表示您同意本事務所依'))}<a href="${privacyUrl(!!d.__built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>${esc(L(site, 'form_privacy_end', '處理您提供的資料，僅用於回覆洽詢。'))}`
     };
   }
 
   // 頁尾：隱私權政策連結與 Cookie 設定
   const privacyUrl = built => built ? '/privacy/' : 'article.html?page=privacy';
-  const footRight = (site, built) => esc(site.footer_right) +
-    `<span class="flinks"><a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
+  const footRight = (site, built, pgs) => esc(site.footer_right) +
+    `<span class="flinks">${(pgs || []).map(p => `<a href="${esc(pageUrl(p.slug, built))}">${esc(p.nav_label || p.title)}</a>`).join('')}<a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
     `<button type="button" class="ckSet" data-cookie-settings hidden>${esc(L(site, 'cookie_label', 'Cookie 設定'))}</button></span>`;
 
   // 隱私權政策頁（沿用文章版型）
   function privacyPage(d, pv) {
     const site = d.site || {}, base = d.__base || '', built = !!d.__built;
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built),
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(pv.title || '隱私權政策')}</span>`,
       aKicker: 'PRIVACY POLICY', aTitle: esc(pv.title || '隱私權政策'),
       aDate: pv.updated ? '最後更新：' + fmtDate(pv.updated) : '',
       aCover: '', aBody: md(pv.body, built), aCta: '', aMoreTitle: '', aMore: ''
+    };
+  }
+
+  // 服務專頁（LOGO 設計、名片設計…）沿用文章版型
+  function svcPage(d, pg) {
+    const site = d.site || {}, base = d.__base || '', built = !!d.__built;
+    const svc = (((d.services || {}).items) || []).find(s => s.name === pg.service) || {};
+    const ws = works(d).filter(w => pg.works_category && w.category === pg.works_category);
+    const pics = [].concat(...ws.map(w => w.imgs.map(u => [u, w.title]))).slice(0, 6);
+    const facts = (svc.price ? [[ '費用', svc.price + (svc.suffix ? ' ' + svc.suffix : '') ]] : [['費用', L(site, 'ask_price', '依需求報價')]]).concat((svc.rows || []).map(r => [r.label, r.value]));
+    const faq = (pg.faq || []).filter(f => f && f.q && f.a);
+    const others = pages(d).filter(p => p.slug !== pg.slug);
+    const rel = (pg.related_posts || []).map(s => posts(d).find(p => p.slug === s)).filter(Boolean);
+    return {
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目'))}</a><span aria-hidden="true">／</span><span>${esc(pg.title)}</span>`,
+      aKicker: esc(pg.kicker || ''), aTitle: esc(pg.title), aDate: '',
+      aCover: pics.length ? `<div class="sgal">${pics.map(([u, t], i) => `<img src="${esc(built ? img(u, 800, true) : u)}" alt="${esc(pg.title + '作品｜' + t + ' ' + (i + 1))}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async">`).join('')}</div>` : '',
+      aBody: (pg.intro ? `<p class="lead">${esc(pg.intro)}</p>` : '') +
+        `<dl class="sfacts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` +
+        md(pg.body, built) +
+        (faq.length ? `<h2>${esc(L(site, 'faq_title', '常見問題'))}</h2><div class="sfaq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''),
+      aCta: `<h2>${esc(pg.cta_title || L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(pg.cta_text || L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
+      aMoreTitle: esc(L(site, 'more_reading', '延伸閱讀')),
+      aMore: others.map(p => `<li><a href="${esc(pageUrl(p.slug, built))}"><time>服務</time><span>${esc(p.title)}</span></a></li>`).join('') +
+        rel.map(x => `<li><a href="${esc(postUrl(x.slug, built))}"><time>${fmtDate(x.date)}</time><span>${esc(x.title)}</span></a></li>`).join('')
     };
   }
 
@@ -166,7 +196,7 @@
     const cover = safeImg(p.cover);
     const coverSrc = cover ? (built && !/^(https:|\/)/.test(cover) ? img(cover, 1600, true) : cover) : '';
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built),
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'articles_label', '文章專欄'))}</span>`,
       aKicker: esc(L(site, 'articles_label', '文章專欄')),
       aTitle: esc(p.title), aDate: fmtDate(p.date),
@@ -178,6 +208,6 @@
     };
   }
 
-  const api = { article, privacyPage, privacyUrl, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts'] };
+  const api = { article, privacyPage, privacyUrl, svcPage, pageUrl, pages, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts', 'pages'] };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.RENDER = api;
 })(typeof window !== 'undefined' ? window : globalThis);

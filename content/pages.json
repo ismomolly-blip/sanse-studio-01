@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "brand-identity",
+    "title": "品牌識別設計（VI／CIS）",
+    "nav_label": "品牌識別設計",
+    "service": "整體品牌 VI",
+    "order": 3
+  },
+  {
+    "slug": "business-card-design",
+    "title": "名片設計",
+    "nav_label": "名片設計",
+    "service": "名片設計",
+    "order": 2
+  },
+  {
+    "slug": "logo-design",
+    "title": "LOGO 設計・商標設計",
+    "nav_label": "LOGO 設計",
+    "service": "LOGO 商標設計",
+    "order": 1
+  }
+]

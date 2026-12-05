@@ -25,6 +25,14 @@ const fullPosts = (fs.existsSync(postDir) ? fs.readdirSync(postDir) : [])
   .map(f => { try { return JSON.parse(fs.readFileSync(path.join(postDir, f), 'utf8')); } catch (e) { console.warn('文章格式錯誤：', f); return null; } })
   .filter(p => p && p.title && /^[a-z0-9-]+$/.test(p.slug || ''));
 data.posts = fullPosts.map(({ body, ...rest }) => rest);
+// 服務專頁（content/pages/*.json，後台「服務專頁」）
+const pageDir = path.join(ROOT, 'content/pages');
+const fullPages = (fs.existsSync(pageDir) ? fs.readdirSync(pageDir) : [])
+  .filter(f => f.endsWith('.json'))
+  .map(f => { try { return JSON.parse(fs.readFileSync(path.join(pageDir, f), 'utf8')); } catch (e) { console.warn('服務專頁格式錯誤：', f); return null; } })
+  .filter(p => p && p.title && /^[a-z0-9-]+$/.test(p.slug || '') && !['articles', 'privacy', 'admin', 'images', 'content'].includes(p.slug));
+data.pages = fullPages.map(({ slug, title, nav_label, service, order, draft }) => ({ slug, title, nav_label, service, order, draft }));
+const livePages = R.pages(data);
 const livePosts = R.posts(data);
 const site = data.site, ct = data.contact;
 data.__cdn = true;   // 發布版圖片走 Netlify Image CDN
@@ -165,6 +173,42 @@ for (const p of fullPosts.filter(p => !p.draft)) {
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
 
+// ---------- 服務專頁 ----------
+for (const pg of fullPages.filter(p => !p.draft)) {
+  const sec = R.svcPage(data, pg);
+  let html = fill(tpl, sec)
+    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  if (!sec.aCover) html = html.replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '');
+  else html = html.replace('<figure class="acover" id="aCover">', '<figure class="acover sgalw" id="aCover">');
+  const title = pg.seo_title || `${pg.title}｜${siteName}`;
+  const desc = pg.description || '';
+  const url = base ? `${base}/${pg.slug}/` : '';
+  const svc = ((data.services || {}).items || []).find(s => s.name === pg.service) || {};
+  const pics = R.works(data).filter(w => pg.works_category && w.category === pg.works_category).flatMap(w => w.imgs).slice(0, 6).map(abs).filter(Boolean);
+  const service = {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: pg.title, serviceType: pg.service || pg.title, description: desc || undefined, url: url || undefined,
+    provider: { ...orgRef, '@type': 'ProfessionalService', address: site.city ? { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TW' } : undefined },
+    areaServed: { '@type': 'Country', name: '台灣' }, image: pics.length ? pics : undefined
+  };
+  const v = (n => n ? Number(n) : null)(String(svc.price || '').replace(/[^\d.]/g, ''));
+  if (v) service.offers = { '@type': 'Offer', priceCurrency: 'TWD', price: v, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'TWD', minPrice: v }, url: url || undefined };
+  const ld = [service, {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首頁', item: base ? base + '/' : undefined },
+      { '@type': 'ListItem', position: 2, name: R.L(site, 'services_title', '服務項目'), item: base ? base + '/#services' : undefined },
+      { '@type': 'ListItem', position: 3, name: pg.title, item: url || undefined }
+    ]
+  }];
+  const faq = (pg.faq || []).filter(f => f && f.q && f.a);
+  if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: pics[0] || shareImg, type: 'website', ld }));
+  fs.mkdirSync(path.join(OUT, pg.slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, pg.slug, 'index.html'), html);
+}
+
 // ---------- 隱私權政策頁 ----------
 {
   const sec = R.privacyPage(data, privacy);
@@ -192,6 +236,7 @@ for (const f of fs.readdirSync(ROOT)) {
   if (/^google[a-z0-9]+\.html$/i.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 }
 fs.writeFileSync(path.join(OUT, 'content/posts.json'), JSON.stringify(data.posts, null, 2));
+fs.writeFileSync(path.join(OUT, 'content/pages.json'), JSON.stringify(data.pages, null, 2));
 
 // 404 頁面
 fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>找不到頁面｜${esc(siteName)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F3F0EA;color:#282B26;font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px}h1{font-weight:400;font-size:28px;letter-spacing:.08em;margin:0 0 8px}p{color:#6e6f66;margin:0 0 24px}a{display:inline-block;padding:12px 26px;border:1px solid #282B26;color:#282B26;text-decoration:none;letter-spacing:.12em}a:hover{background:#282B26;color:#fff}</style></head><body><main><h1>找不到這個頁面</h1><p>頁面可能已移除或網址有誤。</p><a href="/">回到首頁</a></main></body></html>`);
@@ -202,8 +247,9 @@ const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `# 最後發布：${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
-  const arts = `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
+  const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('');
+  const arts = svcs + `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod>${imgs}</url>${arts}</urlset>\n`);
 }
-console.log(`完成：dist/（首頁＋${livePosts.length} 篇文章）`, base ? `網址 ${base}` : '（未設定網址，略過網站地圖與 canonical）');
+console.log(`完成：dist/（首頁＋${livePages.length} 個服務專頁＋${livePosts.length} 篇文章）`, base ? `網址 ${base}` : '（未設定網址，略過網站地圖與 canonical）');

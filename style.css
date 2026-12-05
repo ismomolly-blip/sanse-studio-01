@@ -40,10 +40,10 @@ nav>a:hover{text-decoration:underline;text-underline-offset:6px}
 .menu-open .bars{background:transparent}.menu-open .bars::before{transform:translateY(6px) rotate(45deg)}.menu-open .bars::after{transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:960px){
 .menuBtn{display:inline-flex}
-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;background:var(--or);border-bottom:1px solid var(--sand);padding:4px max(5vw,16px) 18px;max-height:calc(100vh - 64px);overflow:auto;box-shadow:0 16px 24px rgba(40,43,38,.08)}
-.menu-open nav{display:flex}
-nav>a,.dd,.ddBtn{width:100%}
-nav>a,.ddBtn{padding:14px 0;border-bottom:1px solid var(--sand);justify-content:space-between}
+#nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;background:var(--or);border-bottom:1px solid var(--sand);padding:4px max(5vw,16px) 18px;max-height:calc(100vh - 64px);overflow:auto;box-shadow:0 16px 24px rgba(40,43,38,.08)}
+.menu-open #nav{display:flex}
+#nav>a,.dd,.ddBtn{width:100%}
+#nav>a,.ddBtn{padding:14px 0;border-bottom:1px solid var(--sand);justify-content:space-between}
 .ddList{position:static;width:auto;background:none;color:inherit;box-shadow:none;padding:4px 0 8px;border-bottom:1px solid var(--sand)}
 .ddList::before{display:none}
 .ddList a{color:inherit;padding:10px 0 10px 14px;font-size:15px}
@@ -268,3 +268,22 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .ckBtns .ckOk{background:var(--ink);color:var(--bg)}
 .ckBtns button:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
 @media(max-width:520px){footer .flinks{margin-left:0;display:flex;margin-top:6px}.ckBar{left:10px;right:10px;bottom:10px}.ckBtns{width:100%}.ckBtns button{flex:1}}
+
+/* 服務專頁：作品圖、重點規格、常見問題；服務卡「看完整介紹」連結 */
+.acover.sgalw{margin-top:28px}
+.sgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgal img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;background:var(--tint);margin:0}
+.body .lead{font-size:18px;line-height:1.9;color:var(--ink);margin-bottom:24px}
+.sfacts{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 8px}
+.sfacts div{flex:1 1 150px;background:var(--bg);padding:14px 16px}
+.sfacts dt{font-size:13px;letter-spacing:.08em;color:var(--soft)}
+.sfacts dd{margin:2px 0 0;font-weight:500;font-size:17px}
+.sfaq details{border-bottom:1px solid var(--line);padding:14px 0}
+.sfaq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sfaq summary::-webkit-details-marker{display:none}
+.sfaq summary::after{content:"+";color:var(--orD);font-weight:300;font-size:20px;line-height:1}
+.sfaq details[open] summary::after{content:"−"}
+.sfaq details p{margin:10px 0 0;color:var(--soft)}
+#price .more{display:inline-block;margin:18px 0 0;color:var(--orD);text-decoration:underline;text-underline-offset:4px;font-size:15px;letter-spacing:.04em}
+#price .more+.btn{margin-top:14px}
+@media(max-width:520px){.sgal{grid-template-columns:repeat(2,minmax(0,1fr))}}

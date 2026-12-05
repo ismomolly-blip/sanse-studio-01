@@ -143,7 +143,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
 
   // 服務：點清單換左邊字卡
   const list=$('svcItems');
-  const show=k=>{if(!svc[k])return;$('price').innerHTML=R.card(site,svc[k]);list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)))};
+  const show=k=>{if(!svc[k])return;$('price').innerHTML=R.card(site,svc[k],built,R.pages(d));list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)))};
   list.addEventListener('click',e=>{
     const b=e.target.closest('button[data-k]');if(!b)return;
     show(+b.dataset.k);

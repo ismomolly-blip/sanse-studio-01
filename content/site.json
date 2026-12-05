@@ -1,6 +1,6 @@
 {
-  "page_title": "山色設計事務所｜LOGO 商標設計・名片設計・品牌識別",
-  "description": "SANSÉ 山色設計事務所，專注於客製化 LOGO 商標設計、名片設計、品牌識別與平面設計。從品牌概念、視覺規劃至印刷製作，為企業與獨立品牌打造具有辨識度的視覺形象。",
+  "page_title": "LOGO設計・商標設計・名片設計｜山色設計事務所 SANSÉ",
+  "description": "山色設計事務所（SANSÉ）提供客製化 LOGO 設計、商標設計、名片設計與品牌識別 VI。LOGO 設計 NT$23,900 起、名片設計 NT$6,900 起，台北工作室、全台線上合作，從品牌概念到印刷製作一次完成。",
   "brand_name": "SANSÉ",
   "brand_sub": "山色設計事務所",
   "logo": "",
@@ -63,7 +63,9 @@
     "privacy_label": "隱私權政策",
     "cookie_label": "Cookie 設定",
     "form_privacy": "送出即表示您同意本事務所依",
-    "form_privacy_end": "處理您提供的資料，僅用於回覆洽詢。"
+    "form_privacy_end": "處理您提供的資料，僅用於回覆洽詢。",
+    "service_more": "看完整介紹與作品",
+    "more_reading": "延伸閱讀"
   },
   "site_url": "https://sanse-studio.netlify.app",
   "share_image": "images/share.jpg",
