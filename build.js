@@ -9,8 +9,8 @@ const OUT = path.join(ROOT, 'dist');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // 依檔案內容加上版本號，改了 CSS/JS 後瀏覽器一定會抓新檔，不會出現格式跑掉
 const VER = {};
-for (const f of ['style.css', 'render.js', 'ui.js']) VER[f] = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
-const bust = h => h.replace(/(style\.css|render\.js|ui\.js)(\?v=[^"]*)?"/g, (m, f) => `${f}?v=${VER[f]}"`);
+for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js']) VER[f] = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
+const bust = h => h.replace(/(style\.css|render\.js|ui\.js|analytics\.js)(\?v=[^"]*)?"/g, (m, f) => `${f}?v=${VER[f]}"`);
 const esc = R.esc;
 
 // ---------- 讀取內容 ----------
@@ -35,6 +35,8 @@ const base = String(site.site_url || process.env.URL || '').trim().replace(/\/+$
 const abs = u => (!u ? '' : /^https:\/\//.test(u) ? u : base ? base + '/' + String(u).replace(/^\/+/, '') : '');
 const siteName = site.brand_sub || site.brand_name || '';
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+let privacy = {};
+try { privacy = JSON.parse(read('content/privacy.json')); } catch (e) {}
 
 // ---------- 共用工具 ----------
 function fill(html, sec) {
@@ -68,8 +70,9 @@ function headTags({ title, desc, url, image, type, ld, home }) {
     if (gsc) h.push(`<meta name="google-site-verification" content="${esc(gsc)}">`);
   }
   const ga = String(site.ga4_id || '').trim().toUpperCase();
-  if (/^G-[A-Z0-9]+$/.test(ga)) h.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script>`,
-    `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}');</script>`);
+  // GA4：實際載入與事件追蹤在 analytics.js（含 Cookie 告知與拒絕選項）
+  if (/^G-[A-Z0-9]+$/.test(ga)) h.push(`<link rel="preconnect" href="https://www.googletagmanager.com">`,
+    `<script>window.SANSE_GA=${json(ga)};window.SANSE_PRIVACY=${json({ url: '/privacy/', text: privacy.banner_text, link: privacy.banner_link, accept: privacy.banner_accept, decline: privacy.banner_decline })};</script>`);
   if (ld && ld.length) h.push(`<script type="application/ld+json">${json(ld)}</script>`);
   return h.join('\n');
 }
@@ -128,7 +131,7 @@ const orgRef = { '@type': 'Organization', name: siteName, url: base ? base + '/'
 }
 
 // ---------- 文章頁 ----------
-const tpl = bust(read('article.html')).replace(/(href|src)="(style\.css|render\.js|ui\.js|favicon\.svg|apple-touch-icon\.png)/g, '$1="/$2');
+const tpl = bust(read('article.html')).replace(/(href|src)="(style\.css|render\.js|ui\.js|analytics\.js|favicon\.svg|apple-touch-icon\.png)/g, '$1="/$2');
 data.__base = '/';
 for (const p of fullPosts.filter(p => !p.draft)) {
   const sec = R.article(data, p);
@@ -162,8 +165,23 @@ for (const p of fullPosts.filter(p => !p.draft)) {
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
 
+// ---------- 隱私權政策頁 ----------
+{
+  const sec = R.privacyPage(data, privacy);
+  let html = fill(tpl, sec)
+    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
+    .replace(/\s*<aside class="acta" id="aCta"><\/aside>/, '')
+    .replace(/\s*<section class="amore">[\s\S]*?<\/section>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  const title = `${privacy.title || '隱私權政策'}｜${siteName}`;
+  const desc = `${siteName}如何蒐集、使用與保護您的個人資料，以及 Cookie 與 Google Analytics 流量統計的說明。`;
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url: base ? base + '/privacy/' : '', image: shareImg, type: 'website' }));
+  fs.mkdirSync(path.join(OUT, 'privacy'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'privacy', 'index.html'), html);
+}
+
 // ---------- 其他檔案 ----------
-for (const f of ['style.css', 'render.js', 'ui.js', 'article.html', 'favicon.svg', 'apple-touch-icon.png']) {
+for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js', 'article.html', 'favicon.svg', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 }
 for (const d of ['content', 'images', 'admin']) {
@@ -184,7 +202,7 @@ const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `# 最後發布：${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
-  const arts = livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
+  const arts = `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod>${imgs}</url>${arts}</urlset>\n`);
 }

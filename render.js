@@ -136,7 +136,26 @@
       fService: `<option value="">請選擇服務項目</option>` + items.map(s => `<option>${esc(s.name)}</option>`).join('') + `<option>其他</option>`,
       fBudget: (ct.budgets || []).map(b => `<label><input type="radio" name="budget" value="${esc(b)}"> ${esc(b)}</label>`).join(''),
       ways: contactWays(site, ct).map(w => `<a class="way" href="${esc(w[2])}" target="_blank" rel="noopener"><span><small>${esc(w[0])}</small><b>${esc(w[1])}</b></span><span aria-hidden="true">→</span></a>`).join(''),
-      fl: esc(site.footer_left), fr: esc(site.footer_right)
+      fl: esc(site.footer_left), fr: footRight(site, !!d.__built),
+      fPriv: `${esc(L(site, 'form_privacy', '送出即表示您同意本事務所依'))}<a href="${privacyUrl(!!d.__built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>${esc(L(site, 'form_privacy_end', '處理您提供的資料，僅用於回覆洽詢。'))}`
+    };
+  }
+
+  // 頁尾：隱私權政策連結與 Cookie 設定
+  const privacyUrl = built => built ? '/privacy/' : 'article.html?page=privacy';
+  const footRight = (site, built) => esc(site.footer_right) +
+    `<span class="flinks"><a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
+    `<button type="button" class="ckSet" data-cookie-settings hidden>${esc(L(site, 'cookie_label', 'Cookie 設定'))}</button></span>`;
+
+  // 隱私權政策頁（沿用文章版型）
+  function privacyPage(d, pv) {
+    const site = d.site || {}, base = d.__base || '', built = !!d.__built;
+    return {
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built),
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(pv.title || '隱私權政策')}</span>`,
+      aKicker: 'PRIVACY POLICY', aTitle: esc(pv.title || '隱私權政策'),
+      aDate: pv.updated ? '最後更新：' + fmtDate(pv.updated) : '',
+      aCover: '', aBody: md(pv.body, built), aCta: '', aMoreTitle: '', aMore: ''
     };
   }
 
@@ -147,7 +166,7 @@
     const cover = safeImg(p.cover);
     const coverSrc = cover ? (built && !/^(https:|\/)/.test(cover) ? img(cover, 1600, true) : cover) : '';
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: esc(site.footer_right),
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'articles_label', '文章專欄'))}</span>`,
       aKicker: esc(L(site, 'articles_label', '文章專欄')),
       aTitle: esc(p.title), aDate: fmtDate(p.date),
@@ -159,6 +178,6 @@
     };
   }
 
-  const api = { article, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts'] };
+  const api = { article, privacyPage, privacyUrl, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts'] };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.RENDER = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -48,6 +48,7 @@
   <div class="in"><span id="fl"></span><span id="fr"></span></div>
 </footer>
 
+<script src="analytics.js?v=20261205"></script>
 <script src="render.js?v=20261205"></script>
 <script src="ui.js?v=20261205"></script>
 <script>
@@ -57,6 +58,14 @@ if(!document.documentElement.hasAttribute('data-built')){
   const R=window.RENDER,$=id=>document.getElementById(id);
   const slug=new URLSearchParams(location.search).get('p')||'';
   const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  if(new URLSearchParams(location.search).get('page')==='privacy'){
+    Promise.all([get('site'),get('privacy')]).then(([site,pv])=>{
+      const s=R.privacyPage({site,__base:'index.html'},pv);
+      for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
+      ['aCover','aCta'].forEach(id=>$(id)&&$(id).remove());const m=document.querySelector('.amore');if(m)m.remove();
+      document.title=(pv.title||'隱私權政策')+'｜'+(site.brand_sub||site.brand_name||'');
+    });
+  }else
   Promise.all([get('site'),get('posts'),/^[a-z0-9-]+$/.test(slug)?get('posts/'+slug):Promise.resolve({})]).then(([site,posts,post])=>{
     const d={site,posts:Array.isArray(posts)?posts:[],__base:'index.html'};
     if(!post||!post.title){$('aTitle').textContent='找不到這篇文章';$('aBody').innerHTML='<p><a href="index.html">回到首頁</a></p>';return}

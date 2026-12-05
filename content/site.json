@@ -59,7 +59,11 @@
     "more_articles": "更多文章",
     "article_cta_title": "想為你的品牌打造專屬視覺？",
     "article_cta_text": "歡迎與我們分享你的品牌理念與設計需求，山色將依據你的需求提供適切的設計建議與合作方案。",
-    "article_cta_button": "專案洽詢"
+    "article_cta_button": "專案洽詢",
+    "privacy_label": "隱私權政策",
+    "cookie_label": "Cookie 設定",
+    "form_privacy": "送出即表示您同意本事務所依",
+    "form_privacy_end": "處理您提供的資料，僅用於回覆洽詢。"
   },
   "site_url": "https://sanse-studio.netlify.app",
   "share_image": "images/share.jpg",

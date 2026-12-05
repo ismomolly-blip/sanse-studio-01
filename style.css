@@ -253,3 +253,18 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .fnote{font-size:13px;color:var(--soft);text-align:center;margin-top:12px}
 @media(max-width:480px){.fcols{grid-template-columns:1fr}.fsplit{display:none}}
 .fgap{display:block;height:8px}
+
+/* 頁尾連結、表單隱私說明、Cookie 告知列 */
+footer .flinks{display:inline-flex;gap:14px;margin-left:16px}
+footer .flinks a,footer .ckSet{color:var(--sand);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+footer .flinks a:hover,footer .ckSet:hover{color:#fff}
+.fPriv{font-size:13px;color:var(--soft);margin-top:10px}
+.fPriv a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ckBar{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 18px;box-shadow:0 8px 30px rgba(40,43,38,.14);font-size:14px;line-height:1.7}
+.ckBar p{flex:1 1 300px;margin:0}
+.ckBar a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ckBtns{display:flex;gap:8px;margin-left:auto}
+.ckBtns button{font:inherit;letter-spacing:.08em;padding:8px 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.ckBtns .ckOk{background:var(--ink);color:var(--bg)}
+.ckBtns button:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+@media(max-width:520px){footer .flinks{margin-left:0;display:flex;margin-top:6px}.ckBar{left:10px;right:10px;bottom:10px}.ckBtns{width:100%}.ckBtns button{flex:1}}

@@ -76,6 +76,10 @@ collections:
               - { name: article_cta_title, label: 文章結尾洽詢區標題, widget: string }
               - { name: article_cta_text, label: 文章結尾洽詢區說明, widget: text }
               - { name: article_cta_button, label: 文章結尾洽詢按鈕, widget: string }
+              - { name: privacy_label, label: 頁尾「隱私權政策」連結文字, widget: string, required: false }
+              - { name: cookie_label, label: 頁尾「Cookie 設定」按鈕文字, widget: string, required: false }
+              - { name: form_privacy, label: 表單下方隱私說明（連結前）, widget: string, required: false }
+              - { name: form_privacy_end, label: 表單下方隱私說明（連結後）, widget: string, required: false }
 
       - name: works
         label: 精選作品
@@ -246,6 +250,18 @@ collections:
           - { name: form_title_en, label: 表單英文副標, widget: string, required: false }
           - { name: budgets, label: 預算選項, widget: list, required: false }
           - { name: form_success, label: 送出成功後顯示的文字, widget: string }
+
+      - name: privacy
+        label: 隱私權政策與 Cookie 告知
+        file: content/privacy.json
+        fields:
+          - { name: title, label: 頁面標題, widget: string }
+          - { name: updated, label: 最後更新日期, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { name: body, label: 政策內容（## 開頭為小標題，- 開頭為清單）, widget: markdown, buttons: [bold, link, heading-two, bulleted-list, numbered-list], editor_components: [] }
+          - { name: banner_text, label: Cookie 告知列文字（網站下方第一次顯示）, widget: string }
+          - { name: banner_link, label: 告知列連結文字, widget: string }
+          - { name: banner_accept, label: 同意按鈕文字, widget: string }
+          - { name: banner_decline, label: 不同意按鈕文字, widget: string }
 
   - name: posts
     label: 文章專欄
