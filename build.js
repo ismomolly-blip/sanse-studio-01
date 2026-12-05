@@ -42,6 +42,9 @@ data.__built = true; // 文章連結使用 /articles/網址代稱/
 const base = String(site.site_url || process.env.URL || '').trim().replace(/\/+$/, '');
 const abs = u => (!u ? '' : /^https:\/\//.test(u) ? u : base ? base + '/' + String(u).replace(/^\/+/, '') : '');
 const siteName = site.brand_sub || site.brand_name || '';
+// Google 搜尋結果的主標：品牌名稱一律放最前面
+const brand = site.seo_brand || [site.brand_name, site.brand_sub].filter(Boolean).join(' ');
+const T = s => (s ? `${brand}｜${s}` : brand);
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 let privacy = {};
 try { privacy = JSON.parse(read('content/privacy.json')); } catch (e) {}
@@ -61,7 +64,7 @@ function headTags({ title, desc, url, image, type, ld, home }) {
   h.push(
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:locale" content="zh_TW">`,
-    `<meta property="og:site_name" content="${esc(siteName)}">`,
+    `<meta property="og:site_name" content="${esc(brand)}">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
@@ -102,15 +105,15 @@ const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'Breadcrumb
 {
   data.__base = '';
   let html = bust(fill(read('index.html'), R.sections(data)));
-  const title = site.page_title || site.brand_name || '';
+  const title = site.page_title || brand;
   const desc = site.description || '';
   html = setTitle(html, title, desc);
   const price = p => { const n = String(p || '').replace(/[^\d.]/g, ''); return n ? Number(n) : null; };
   const items = data.services.items || [];
   const org = {
     '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': orgId,
-    name: [site.brand_sub, site.brand_name].filter(Boolean).join(' '),
-    alternateName: site.brand_name || undefined,
+    name: brand,
+    alternateName: [site.brand_sub, site.brand_name].filter(Boolean),
     description: desc || undefined,
     url: base ? base + '/' : undefined,
     image: shareImg || undefined,
@@ -134,7 +137,7 @@ const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'Breadcrumb
     }
   };
   if (!org.sameAs.length) delete org.sameAs;
-  const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': siteId, publisher: { '@id': orgId }, name: siteName, alternateName: site.brand_name || undefined, url: base ? base + '/' : undefined, inLanguage: 'zh-Hant-TW' };
+  const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': siteId, publisher: { '@id': orgId }, name: brand, alternateName: [site.brand_sub, site.brand_name].filter(Boolean), url: base ? base + '/' : undefined, inLanguage: 'zh-Hant-TW' };
   const ld = [webSite, org];
   const faq = (data.faq.items || []).filter(q => q.q && q.a);
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) });
@@ -152,7 +155,7 @@ for (const p of fullPosts.filter(p => !p.draft)) {
   let html = fill(tpl, sec);
   if (!sec.aCover) html = html.replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '');
   html = html.replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
-  const title = `${p.title}｜${siteName}`;
+  const title = T(p.title);
   const desc = p.description || '';
   const url = base ? `${base}/articles/${p.slug}/` : '';
   const image = abs(R.safeImg(p.cover)) || shareImg;
@@ -187,7 +190,7 @@ for (const pg of fullPages.filter(p => !p.draft)) {
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   if (!sec.aCover) html = html.replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '');
   else html = html.replace('<figure class="acover" id="aCover">', '<figure class="acover sgalw" id="aCover">');
-  const title = pg.seo_title || `${pg.title}｜${siteName}`;
+  const title = pg.seo_title && pg.seo_title.startsWith(brand) ? pg.seo_title : T(pg.title);
   const desc = pg.description || '';
   const url = base ? `${base}/${pg.slug}/` : '';
   const svc = ((data.services || {}).items || []).find(s => s.name === pg.service) || {};
@@ -223,7 +226,7 @@ for (const pg of fullPages.filter(p => !p.draft)) {
     .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   const label = R.L(site, 'articles_label', '文章專欄');
-  const title = `${label}｜LOGO 設計、商標與品牌識別知識｜${siteName}`;
+  const title = T(`${label}｜LOGO 設計、商標與品牌識別知識`);
   const desc = `${siteName}${label}：LOGO 設計費用、商標註冊、名片紙材與品牌識別等實用文章，共 ${livePosts.length} 篇，幫助你在委託設計前做好準備。`;
   const url = base ? base + '/articles/' : '';
   const ld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: label, description: desc, url: url || undefined, inLanguage: 'zh-Hant-TW', publisher: orgRef,
@@ -243,7 +246,7 @@ for (const w of liveWorks) {
     .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   const name = w.title + (/作品/.test(w.title) ? '' : '作品');
-  const title = `${name}｜${w.desc ? w.desc + '｜' : ''}${siteName}`;
+  const title = T(name);
   const desc = w.seo_description || `${siteName}的${w.title}作品${w.desc ? '：' + w.desc : ''}，共 ${w.imgs.length} 張。台北設計工作室，提供原創、客製化的${w.title.replace(/設計$/, '')}設計。`;
   const url = base ? `${base}/works/${w.slug}/` : '';
   const ld = [{
@@ -262,7 +265,7 @@ for (const w of liveWorks) {
     .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
     .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
-  const title = `作品集｜LOGO、名片、海報與書籍設計作品｜${siteName}`;
+  const title = T('作品集｜LOGO、名片、海報與書籍設計作品');
   const desc = `${siteName}作品集：${liveWorks.map(w => w.title).join('、')}。台北設計工作室，每件作品皆為原創客製設計。`;
   const url = base ? base + '/works/' : '';
   const ld = [{
@@ -283,7 +286,7 @@ for (const w of liveWorks) {
     .replace(/\s*<aside class="acta" id="aCta"><\/aside>/, '')
     .replace(/\s*<section class="amore">[\s\S]*?<\/section>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
-  const title = `${privacy.title || '隱私權政策'}｜${siteName}`;
+  const title = T(privacy.title || '隱私權政策');
   const desc = `${siteName}如何蒐集、使用與保護您的個人資料，以及 Cookie 與 Google Analytics 流量統計的說明。`;
   html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url: base ? base + '/privacy/' : '', image: shareImg, type: 'website', ld: [crumbs([['首頁', base ? base + '/' : ''], [privacy.title || '隱私權政策', base ? base + '/privacy/' : '']])] }));
   fs.mkdirSync(path.join(OUT, 'privacy'), { recursive: true });

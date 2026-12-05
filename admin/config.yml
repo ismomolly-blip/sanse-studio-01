@@ -18,7 +18,8 @@ collections:
         label: 網站設定（名稱、Logo、選單、標題、按鈕、頁尾）
         file: content/site.json
         fields:
-          - { name: page_title, label: 網站標題（瀏覽器分頁與 Google 搜尋結果的標題，建議 30 字內）, widget: string }
+          - { name: page_title, label: 網站標題（首頁在 Google 搜尋結果的主標）, widget: string }
+          - { name: seo_brand, label: 搜尋結果品牌名稱（所有頁面標題都以此開頭）, widget: string, required: false }
           - { name: description, label: 網站簡介（Google 搜尋結果下方的說明，建議 80–120 字）, widget: text, required: false }
           - { name: site_url, label: 正式網址（例：https://sanse.studio，綁好網域後再填；留空會用 Netlify 網址）, widget: string, required: false }
           - { name: share_image, label: 分享預覽圖（貼到 LINE/Facebook 時顯示，建議 1200×630；留空用第一張作品圖）, widget: image, required: false }
@@ -285,7 +286,7 @@ collections:
       - { name: nav_label, label: 頁尾連結文字, widget: string, required: false }
       - { name: order, label: 排序（數字小的在前）, widget: number, value_type: int, required: false }
       - { name: draft, label: 草稿（勾選後不發布）, widget: boolean, default: false, required: false }
-      - { name: seo_title, label: Google 搜尋標題（建議 30 字內，關鍵字放前面）, widget: string }
+      - { name: seo_title, label: Google 搜尋標題（請以「SANSÉ 山色設計事務所｜」開頭，否則系統自動補上）, widget: string }
       - { name: description, label: Google 搜尋說明（建議 80–120 字）, widget: text }
       - { name: kicker, label: 標題上方英文小字, widget: string, required: false }
       - { name: service, label: 對應的服務項目（需與「服務項目」名稱完全相同，會帶入價格與規格，並在該服務卡顯示連結）, widget: string, required: false }

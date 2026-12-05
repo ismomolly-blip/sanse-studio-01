@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文章專欄｜山色設計事務所</title>
+<title>SANSÉ 山色設計事務所｜文章專欄</title>
 <meta name="description" content="">
 <meta name="theme-color" content="#f3f0ea">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -59,16 +59,16 @@ if(!document.documentElement.hasAttribute('data-built')){
   const slug=new URLSearchParams(location.search).get('p')||'';
   const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
   const pg=new URLSearchParams(location.search).get('page');
-  if(pg==='articles'){Promise.all(['site','posts','pages'].map(get)).then(([site,posts,pages])=>{const s=R.articlesIndex({site,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'});for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}const c=$('aCover');if(c)c.remove();const t=document.querySelector('.adate');if(t)t.remove();document.title=(site.labels&&site.labels.articles_label||'文章專欄')+'｜'+(site.brand_sub||'')})}else
+  if(pg==='articles'){Promise.all(['site','posts','pages'].map(get)).then(([site,posts,pages])=>{const s=R.articlesIndex({site,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'});for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}const c=$('aCover');if(c)c.remove();const t=document.querySelector('.adate');if(t)t.remove();document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+(site.labels&&site.labels.articles_label||'文章專欄')})}else
   if(pg==='work'||pg==='works'){
     Promise.all(['site','works','posts','pages'].map(get)).then(([site,works,posts,pages])=>{
       const d={site,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'};
       let s;
       if(pg==='works')s=R.worksIndex(d);
-      else{const w=R.works(d).find(x=>x.slug===slug);if(!w){$('aTitle').textContent='找不到這個作品';return}s=R.workPage(d,w);document.title=w.title+'作品｜'+(site.brand_sub||site.brand_name||'')}
+      else{const w=R.works(d).find(x=>x.slug===slug);if(!w){$('aTitle').textContent='找不到這個作品';return}s=R.workPage(d,w);document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+w.title+(/作品/.test(w.title)?'':'作品')}
       for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
       ['aCover'].forEach(id=>$(id)&&$(id).remove());const t=document.querySelector('.adate');if(t)t.remove();
-      if(pg==='works')document.title='作品集｜'+(site.brand_sub||site.brand_name||'');
+      if(pg==='works')document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜作品集';
     });
   }else
   if(new URLSearchParams(location.search).get('page')==='svc'&&/^[a-z0-9-]+$/.test(slug)){
@@ -79,7 +79,7 @@ if(!document.documentElement.hasAttribute('data-built')){
       for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
       if(!s.aCover)$('aCover').remove();else $('aCover').classList.add('sgalw');
       const t=document.querySelector('.adate');if(t)t.remove();
-      document.title=pg.seo_title||pg.title;
+      document.title=pg.seo_title||((site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+pg.title);
     });
   }else
   if(new URLSearchParams(location.search).get('page')==='privacy'){
@@ -87,7 +87,7 @@ if(!document.documentElement.hasAttribute('data-built')){
       const s=R.privacyPage({site,__base:'index.html'},pv);
       for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
       ['aCover','aCta'].forEach(id=>$(id)&&$(id).remove());const m=document.querySelector('.amore');if(m)m.remove();
-      document.title=(pv.title||'隱私權政策')+'｜'+(site.brand_sub||site.brand_name||'');
+      document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+(pv.title||'隱私權政策');
     });
   }else
   Promise.all([get('site'),get('posts'),/^[a-z0-9-]+$/.test(slug)?get('posts/'+slug):Promise.resolve({})]).then(([site,posts,post])=>{
@@ -96,7 +96,7 @@ if(!document.documentElement.hasAttribute('data-built')){
     const s=R.article(d,post);
     for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
     if(!s.aCover)$('aCover').remove();
-    document.title=post.title+'｜'+(site.brand_sub||site.brand_name||'');
+    document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+post.title;
   });
 }
 }
