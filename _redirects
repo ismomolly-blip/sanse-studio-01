@@ -1,3 +1,7 @@
+# 舊的 Netlify 網址一律轉到正式網域
+https://sanse-studio.netlify.app/*  https://sanse-studio.com/:splat  301!
+https://www.sanse-studio.com/*  https://sanse-studio.com/:splat  301!
+
 # 舊圖片檔名轉到新檔名（2026-12 SEO 改名）
 /images/uploads/book-01.jpg  /images/uploads/book-cover-design-01.jpg  301
 /images/uploads/book-02.jpg  /images/uploads/book-cover-design-02.jpg  301
