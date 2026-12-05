@@ -1,6 +1,6 @@
 /* 山色設計事務所｜Google Analytics 4 流量追蹤與 Cookie 告知
  * - 評估 ID 在後台「網站設定 → Google Analytics GA4 評估 ID」填寫，留空就完全不追蹤
- * - 只用於流量統計：不開啟廣告、再行銷與 Google 信號
+ * - 用於流量統計與搜尋廣告轉換衡量：不開啟再行銷、個人化廣告與 Google 信號
  * - 訪客可在頁尾「Cookie 設定」隨時拒絕或重新同意
  * - 網址加 ?internal=1 可把這台裝置標記為「內部流量」（自己瀏覽不計入統計，需在 GA4 啟用內部流量篩選器）
  * - 網址加 ?debug_ga=1 可在 GA4「DebugView」即時看到事件，用來檢查是否正常
@@ -42,7 +42,10 @@
   if (on) {
     gtag('consent', 'default', {
       analytics_storage: pref === 'denied' ? 'denied' : 'granted',
-      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+      // 搜尋廣告轉換衡量：同意時允許廣告點擊 Cookie（_gcl）與轉換資料；個人化廣告一律關閉
+      ad_storage: pref === 'denied' ? 'denied' : 'granted',
+      ad_user_data: pref === 'denied' ? 'denied' : 'granted',
+      ad_personalization: 'denied'
     });
     if (pref !== 'denied') load();
   }
@@ -61,7 +64,7 @@
   function clearCookies() {
     document.cookie.split(';').forEach(function (c) {
       var n = c.split('=')[0].trim();
-      if (/^_ga/.test(n)) {
+      if (/^_ga|^_gcl/.test(n)) {
         var host = location.hostname.split('.');
         for (var i = 0; i < host.length; i++) {
           var dom = host.slice(i).join('.');
@@ -124,8 +127,8 @@
   function hideBar() { if (bar) { bar.remove(); bar = null; } }
   function choose(v) {
     store.set(KEY, v);
-    if (v === 'granted') { gtag('consent', 'update', { analytics_storage: 'granted' }); load(); if (loaded) watchSections(); }
-    else { gtag('consent', 'update', { analytics_storage: 'denied' }); clearCookies(); }
+    if (v === 'granted') { gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted' }); load(); if (loaded) watchSections(); }
+    else { gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied' }); clearCookies(); }
     hideBar();
   }
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -136,7 +139,7 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Cookie 使用告知');
     var url = P.url || '/privacy/';
-    bar.innerHTML = '<p>' + esc(P.text || '本網站使用 Google Analytics Cookie 統計瀏覽情況，以改善網站內容，不會用於廣告。') +
+    bar.innerHTML = '<p>' + esc(P.text || '本網站使用 Google Analytics Cookie 統計瀏覽情況與搜尋廣告成效，以改善網站內容；不用於再行銷或個人化廣告。') +
       ' <a href="' + esc(url) + '">' + esc(P.link || '隱私權政策') + '</a></p>' +
       '<div class="ckBtns"><button type="button" class="ckNo">' + esc(P.decline || '不同意') + '</button>' +
       '<button type="button" class="ckOk">' + esc(P.accept || '同意') + '</button></div>';
