@@ -143,11 +143,10 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   }
   const svc=(d.services||{}).items||[],W=R.works(d);
 
-  // 首頁大圖：每 4 秒淡入下一張；分頁在背景或設定「減少動態效果」時不輪播
+  // 首頁大圖：每 4 秒淡入下一張（只有淡入淡出、沒有移動，減少動態效果的設定下也適用）；分頁在背景時暫停
   {
     const imgs=[...document.querySelectorAll('#heroSlides img')];
-    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if(imgs.length>1&&!reduce){
+    if(imgs.length>1){
       let i=0;
       const prep=n=>{const im=imgs[n%imgs.length];if(im&&!im.getAttribute('src')&&im.dataset.src)im.src=im.dataset.src;return im};
       prep(1);
