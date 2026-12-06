@@ -2,6 +2,14 @@
   "sub": "SANSÉ 山色設計事務所・LOGO 設計・商標設計・品牌識別",
   "hero_title": "Inspired by nature.\nDefined by design.",
   "hero_text": "「好的事物，值得被看見。」\n\n設計如同一本值得細讀的好書，引領人們翻開第一頁的契機。讓美感彰顯價值，讓價值成為品牌的力量，是山色始終秉持的設計理念。",
+  "hero_images": [
+    "images/uploads/business-card-design-09.jpg",
+    "images/uploads/business-card-design-06.jpg",
+    "images/uploads/business-card-design-15.jpg",
+    "images/uploads/logo-design-07.jpg",
+    "images/uploads/business-card-design-05.jpg",
+    "images/uploads/business-card-design-02.jpg"
+  ],
   "facts": [
     {
       "value": "2014",
@@ -15,13 +23,5 @@
       "value": "1 次",
       "label": "結案後免費微調"
     }
-  ],
-  "hero_images": [
-    "images/uploads/book-cover-design-01.jpg",
-    "images/uploads/business-card-design-01.jpg",
-    "images/uploads/print-design-01.jpg",
-    "images/uploads/logo-design-07.jpg",
-    "images/uploads/business-card-design-14.jpg",
-    "images/uploads/business-card-design-02.jpg"
   ]
 }
