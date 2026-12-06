@@ -256,7 +256,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 /* 頁尾連結、表單隱私說明、Cookie 告知列 */
 footer .flinks{display:inline-flex;gap:14px;margin-left:16px}
-footer .flinks a,footer .ckSet{color:var(--sand);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+footer .flinks a,footer .ckSet{white-space:nowrap;color:var(--sand);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .fPriv{font-size:13px;color:var(--soft);margin-top:10px}
 .fPriv a{color:inherit;text-decoration:underline;text-underline-offset:3px}

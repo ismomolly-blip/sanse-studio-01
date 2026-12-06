@@ -151,10 +151,10 @@
     };
   }
 
-  // 頁尾：隱私權政策連結與 Cookie 設定
+  // 頁尾：只放隱私權政策與 Cookie 設定（服務與產業頁的連結放在各頁內文與延伸閱讀，頁尾保持簡潔）
   const privacyUrl = built => built ? '/privacy/' : 'article.html?page=privacy';
   const footRight = (site, built, pgs) => esc(site.footer_right) +
-    `<span class="flinks">${(pgs || []).map(p => `<a href="${esc(pageUrl(p.slug, built))}">${esc(p.nav_label || p.title)}</a>`).join('')}<a href="${worksIndexUrl(built)}">${esc(L(site, 'works_index_label', '作品集'))}</a><a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
+    `<span class="flinks"><a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
     `<button type="button" class="ckSet" data-cookie-settings hidden>${esc(L(site, 'cookie_label', 'Cookie 設定'))}</button></span>`;
 
   // 隱私權政策頁（沿用文章版型）
