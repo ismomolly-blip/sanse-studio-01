@@ -1,0 +1,23 @@
+// Cloudflare 發布設定：每次推送到 GitHub main，Cloudflare 會執行 node build.js，再發布 dist/
+{
+  "name": "sanse-studio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // 洽詢表單通知信：只能寄到這個已驗證的信箱
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "info.sanse.design@gmail.com" }
+  ],
+  "vars": {
+    "SITE_HOST": "sanse-studio.com",
+    "FORM_FROM": "form@sanse-studio.com",
+    "FORM_TO": "info.sanse.design@gmail.com"
+  },
+  "observability": { "enabled": true }
+}

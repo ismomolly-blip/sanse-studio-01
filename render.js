@@ -4,7 +4,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const safeImg = u => { u = String(u || '').trim(); return /^(https:\/\/|\/(?!\/)|images\/)/.test(u) ? u : ''; };
   // 發布到 Netlify 後，圖片經 Netlify Image CDN 自動縮小並轉成 WebP/AVIF
-  const img = (u, w, cdn) => (!cdn || /^https:/.test(u)) ? u : `/.netlify/images?url=${encodeURIComponent('/' + String(u).replace(/^\/+/, ''))}&w=${w}&q=78`;
+  const img = (u, w, cdn) => (!cdn || /^https:/.test(u)) ? u : `/cdn-cgi/image/width=${w},quality=78,format=auto/${String(u).replace(/^\/+/, '')}`;
   const srcset = (u, cdn) => cdn ? [480, 800, 1200].map(w => `${img(u, w, cdn)} ${w}w`).join(', ') : '';
   const SIZES = '(max-width:560px) 100vw, (max-width:900px) 50vw, 380px';
   const L = (site, k, d) => (site.labels && site.labels[k]) || d;

@@ -1,6 +1,10 @@
 backend:
-  name: git-gateway
+  # 用 GitHub 帳號登入後台（登入流程由 worker/index.js 的 /oauth 處理）
+  name: github
+  repo: ismomolly-blip/sanse-studio-01
   branch: main
+  base_url: https://sanse-studio.com
+  auth_endpoint: oauth/auth
 
 locale: zh_Hant
 
@@ -21,7 +25,7 @@ collections:
           - { name: page_title, label: 網站標題（首頁在 Google 搜尋結果的主標）, widget: string }
           - { name: seo_brand, label: 搜尋結果品牌名稱（所有頁面標題都以此開頭）, widget: string, required: false }
           - { name: description, label: 網站簡介（Google 搜尋結果下方的說明，建議 80–120 字）, widget: text, required: false }
-          - { name: site_url, label: 正式網址（例：https://sanse.studio，綁好網域後再填；留空會用 Netlify 網址）, widget: string, required: false }
+          - { name: site_url, label: 正式網址（例：https://sanse.studio，目前為 https://sanse-studio.com）, widget: string, required: false }
           - { name: share_image, label: 分享預覽圖（貼到 LINE/Facebook 時顯示，建議 1200×630；留空用第一張作品圖）, widget: image, required: false }
           - { name: city, label: 所在城市（給 Google 的工作室資料）, widget: string, required: false }
           - { name: google_verification, label: Google Search Console 驗證碼（只填 content 引號裡的那串）, widget: string, required: false }

@@ -90,8 +90,7 @@
   </div>
   <div class="in inq" id="inquiry">
     <div class="inqHead"><h3 id="fTitle"></h3><p class="en" id="fTitleEn"></p></div>
-    <form name="inquiry" id="inqForm" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-      <input type="hidden" name="form-name" value="inquiry">
+    <form name="inquiry" id="inqForm" method="POST" action="/api/inquiry" novalidate>
       <p class="hp"><label>請勿填寫 <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="row2">
         <label class="fld"><span>姓名 / 品牌名稱 <em>*</em></span><input id="fName" name="name" type="text" placeholder="您的姓名或公司名稱" autocomplete="name" required></label>
@@ -206,7 +205,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   lb.addEventListener('pointerdown',e=>{sx=e.clientX});
   lb.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50&&W[cur].imgs.length>1)step(dx<0?1:-1)});
 
-  // 專案洽詢表單：用 Netlify Forms 送出，送出後通知 Email
+  // 專案洽詢表單：送到 /api/inquiry（Cloudflare Worker），由 Worker 寄 Email 通知
   const form=$('inqForm'),stat=$('fStatus'),ct=d.contact||{};
   const need=[$('fName'),$('fEmail'),$('fMsg')];
   need.forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
@@ -217,7 +216,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
     if(bad.length){stat.className='err';stat.textContent='請填寫'+bad.map(el=>el.closest('.fld').querySelector('span').textContent.replace('*','').trim()).join('、')+'。';bad[0].focus();return}
     const btn=$('fSend');btn.disabled=true;stat.textContent='送出中…';
     try{
-      const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+      const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
       if(!r.ok)throw new Error(r.status);
       const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇'});form.reset();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
     }catch(err){

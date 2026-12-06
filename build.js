@@ -35,10 +35,10 @@ data.pages = fullPages.map(({ slug, title, nav_label, service, order, draft }) =
 const livePages = R.pages(data);
 const livePosts = R.posts(data);
 const site = data.site, ct = data.contact;
-data.__cdn = true;   // 發布版圖片走 Netlify Image CDN
+data.__cdn = true;   // 發布版圖片走 Cloudflare 圖片縮圖（/cdn-cgi/image/）
 data.__built = true; // 文章連結使用 /articles/網址代稱/
 
-// 正式網址：後台有填就用後台的，否則用 Netlify 提供的網址
+// 正式網址：後台填的「正式網址」
 const base = String(site.site_url || process.env.URL || '').trim().replace(/\/+$/, '');
 const abs = u => (!u ? '' : /^https:\/\//.test(u) ? u : base ? base + '/' + String(u).replace(/^\/+/, '') : '');
 const siteName = site.brand_sub || site.brand_name || '';
@@ -296,7 +296,7 @@ for (const w of liveWorks) {
 // ---------- 其他檔案 ----------
 // 預覽用的 article.html 不給搜尋引擎收錄（正式頁面都已產生成靜態網頁）
 fs.writeFileSync(path.join(OUT, 'article.html'), read('article.html').replace('<meta name="viewport"', '<meta name="robots" content="noindex,follow">\n<meta name="viewport"'));
-for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js', '_redirects', 'favicon.svg', 'apple-touch-icon.png']) {
+for (const f of ['style.css', 'render.js', 'ui.js', 'analytics.js', '_headers', 'favicon.svg', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 }
 for (const d of ['content', 'images', 'admin']) {
@@ -305,6 +305,10 @@ for (const d of ['content', 'images', 'admin']) {
 // Google Search Console 驗證檔（googleXXXX.html）放在根目錄即可自動帶上
 for (const f of fs.readdirSync(ROOT)) {
   if (/^google[a-z0-9]+\.html$/i.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+}
+// 轉址規則：Cloudflare 只支援站內路徑，跨網域的轉址（www、舊 netlify.app）由 worker/index.js 處理
+if (fs.existsSync(path.join(ROOT, '_redirects'))) {
+  fs.writeFileSync(path.join(OUT, '_redirects'), read('_redirects').split('\n').filter(l => !/^\s*https?:\/\//.test(l)).join('\n'));
 }
 fs.writeFileSync(path.join(OUT, 'content/posts.json'), JSON.stringify(data.posts, null, 2));
 fs.writeFileSync(path.join(OUT, 'content/pages.json'), JSON.stringify(data.pages, null, 2));
