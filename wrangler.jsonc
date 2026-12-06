@@ -1,6 +1,6 @@
 // Cloudflare 發布設定：每次推送到 GitHub main，Cloudflare 會執行 node build.js，再發布 dist/
 {
-  "name": "sanse-studio",
+  "name": "sanse-studio-web",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
