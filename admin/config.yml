@@ -274,7 +274,7 @@ collections:
           - { name: banner_decline, label: 不同意按鈕文字, widget: string }
 
   - name: pages
-    label: 服務專頁（SEO 關鍵字頁）
+    label: 服務與產業專頁（SEO 關鍵字頁）
     label_singular: 服務專頁
     folder: content/pages
     extension: json
@@ -293,7 +293,16 @@ collections:
       - { name: seo_title, label: Google 搜尋標題（請以「SANSÉ 山色設計事務所｜」開頭，否則系統自動補上）, widget: string }
       - { name: description, label: Google 搜尋說明（建議 80–120 字）, widget: text }
       - { name: kicker, label: 標題上方英文小字, widget: string, required: false }
+      - { name: kind, label: 頁面類型, widget: select, options: [{ label: 服務, value: service }, { label: 產業（例：咖啡店・甜點店）, value: industry }], default: service, required: false }
       - { name: service, label: 對應的服務項目（需與「服務項目」名稱完全相同，會帶入價格與規格，並在該服務卡顯示連結）, widget: string, required: false }
+      - name: facts
+        label: 頁首重點資訊（選填；填了就取代服務項目的價格與規格）
+        widget: list
+        required: false
+        summary: "{{fields.label}}：{{fields.value}}"
+        fields:
+          - { name: label, label: 項目, widget: string }
+          - { name: value, label: 內容, widget: string }
       - { name: works_category, label: 顯示哪個作品類別的圖片（需與作品「類別」相同，留空不顯示）, widget: string, required: false }
       - { name: intro, label: 開場引言, widget: text }
       - { name: body, label: 內文（## 開頭為小標題，- 開頭為清單，可用工具列加入連結）, widget: markdown, buttons: [bold, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }

@@ -31,11 +31,12 @@ const fullPages = (fs.existsSync(pageDir) ? fs.readdirSync(pageDir) : [])
   .filter(f => f.endsWith('.json'))
   .map(f => { try { return JSON.parse(fs.readFileSync(path.join(pageDir, f), 'utf8')); } catch (e) { console.warn('服務專頁格式錯誤：', f); return null; } })
   .filter(p => p && p.title && /^[a-z0-9-]+$/.test(p.slug || '') && !['articles', 'privacy', 'admin', 'images', 'content'].includes(p.slug));
-data.pages = fullPages.map(({ slug, title, nav_label, service, order, draft }) => ({ slug, title, nav_label, service, order, draft }));
+data.pages = fullPages.map(({ slug, title, nav_label, service, order, draft, kind }) => ({ slug, title, nav_label, service, order, draft, kind }));
 const livePages = R.pages(data);
 const livePosts = R.posts(data);
 const site = data.site, ct = data.contact;
-data.__cdn = true;   // 發布版圖片走 Cloudflare 圖片縮圖（/cdn-cgi/image/）
+// 發布版圖片走 Cloudflare 圖片縮圖（/cdn-cgi/image/）；預覽分支的 workers.dev 網址沒有縮圖功能，改用原圖
+data.__cdn = !process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main';
 data.__built = true; // 文章連結使用 /articles/網址代稱/
 
 // 正式網址：後台填的「正式網址」
