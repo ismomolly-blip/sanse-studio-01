@@ -21,5 +21,17 @@
     // 後台 GitHub 登入（OAuth App「SANSE 網站後台」）；金鑰 GITHUB_CLIENT_SECRET 存在 Cloudflare 的 Secret，不放在這裡
     "GITHUB_CLIENT_ID": "Ov23liEfumIav1lZFimC"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // 預覽分支（給你看稿用的 workers.dev 網址）：表單一樣寄到同一個信箱
+  "previews": {
+    "vars": {
+      "SITE_HOST": "sanse-studio.com",
+      "FORM_FROM": "form@sanse-studio.com",
+      "FORM_TO": "info.sanse.design@gmail.com",
+      "GITHUB_CLIENT_ID": "Ov23liEfumIav1lZFimC"
+    },
+    "send_email": [
+      { "name": "EMAIL", "destination_address": "info.sanse.design@gmail.com" }
+    ]
+  }
 }
