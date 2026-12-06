@@ -118,6 +118,11 @@ collections:
           - { name: sub, label: 大標題上方小字（這行是網頁的 H1，建議包含品牌名與主要服務）, widget: string, required: false }
           - { name: hero_title, label: 大標題（按 Enter 換行）, widget: text }
           - { name: hero_text, label: 介紹文字（空一行＝新段落）, widget: text }
+          - name: hero_images
+            label: 首頁大圖輪播（依序播放，建議橫式、寬 1600px 以上；留空會用作品集各類的第一張圖）
+            widget: list
+            required: false
+            field: { name: image, label: 圖片, widget: image }
           - name: facts
             label: 三個數字
             widget: list

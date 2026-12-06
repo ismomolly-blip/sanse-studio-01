@@ -114,6 +114,14 @@
       brand: (logo ? `<img src="${esc(logo)}" alt="${esc(site.brand_name)}">` : `<span class="wm">${esc(site.brand_name)}</span>`) + (site.brand_sub ? `<small>${esc(site.brand_sub)}</small>` : ''),
       nav: navHtml(d),
       hb1: esc(L(site, 'hero_button_1', '預約諮詢')), hb2: esc(L(site, 'hero_button_2', '看作品')),
+      // 首頁大圖輪播：後台「首頁大圖輪播」，沒填就用各作品類別的第一張
+      heroSlides: (() => {
+        const list = ((home.hero_images || []).map(x => typeof x === 'string' ? x : (x && x.image)).filter(Boolean).length
+          ? (home.hero_images || []).map(x => typeof x === 'string' ? x : (x && x.image))
+          : W.map(w => w.imgs[0])).map(safeImg).filter(Boolean);
+        const cdn = !!d.__cdn;
+        return list.map((u, n) => `<img ${n ? 'data-src' : 'src'}="${esc(img(u, 1600, cdn))}" alt="" ${n ? '' : 'class="on" fetchpriority="high" '}decoding="async">`).join('');
+      })(),
       heroSub: esc(home.sub), heroTitle: lines(home.hero_title), heroText: paras(home.hero_text),
       facts: (home.facts || []).map(f => `<div><b class="num">${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join(''),
       svcTitle: esc(L(site, 'services_title', '服務項目與價格')), svcIntro: esc(svc.intro),

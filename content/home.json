@@ -15,5 +15,13 @@
       "value": "1 次",
       "label": "結案後免費微調"
     }
+  ],
+  "hero_images": [
+    "images/uploads/logo-design-01.jpg",
+    "images/uploads/business-card-design-01.jpg",
+    "images/uploads/logo-design-06.jpg",
+    "images/uploads/book-cover-design-01.jpg",
+    "images/uploads/business-card-design-13.jpg",
+    "images/uploads/print-design-01.jpg"
   ]
 }

@@ -25,14 +25,25 @@
 </header>
 
 <main>
-<section class="band hero" id="home">
+<section class="hero" id="home">
+  <div class="slides" id="heroSlides" aria-hidden="true"></div>
   <div class="in">
-    <div>
+    <div class="copy">
       <h1 class="sub" id="heroSub"></h1>
       <p class="tag" id="heroTitle"></p>
       <div class="lede" id="heroText" style="margin-top:18px"></div>
       <div class="acts"><a class="btn solid" id="hb1" href="#contact"></a><a class="btn" id="hb2" href="#works"></a></div>
     </div>
+  </div>
+  <a class="scrollDown" href="#works" aria-label="往下看作品"><i aria-hidden="true"></i><span>SCROLL DOWN</span></a>
+</section>
+
+<section class="band works" id="works">
+  <div class="in">
+    <p class="en">PORTFOLIO</p>
+    <h2 id="worksTitle"></h2>
+    <p class="sample" id="worksIntro"></p>
+    <div class="grid" id="grid"></div>
     <div class="facts" id="facts"></div>
   </div>
 </section>
@@ -45,14 +56,6 @@
       <div class="price" id="price" aria-live="polite" style="margin-top:24px"></div>
     </div>
     <div id="svclist"><h3><span id="svcListTitle"></span><span id="svcListHint" style="font-size:14px;color:var(--soft);font-weight:400;letter-spacing:0;margin-left:10px"></span></h3><div class="list" id="svcItems"></div><p id="svcFoot" style="font-size:14px;color:var(--soft);margin-top:12px"></p></div>
-  </div>
-</section>
-
-<section class="band works" id="works">
-  <div class="in">
-    <h2 id="worksTitle"></h2>
-    <p class="sample" id="worksIntro"></p>
-    <div class="grid" id="grid"></div>
   </div>
 </section>
 
@@ -139,6 +142,23 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
     if(site.page_title)document.title=site.page_title;
   }
   const svc=(d.services||{}).items||[],W=R.works(d);
+
+  // 首頁大圖：每 4 秒淡入下一張；分頁在背景或設定「減少動態效果」時不輪播
+  {
+    const imgs=[...document.querySelectorAll('#heroSlides img')];
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(imgs.length>1&&!reduce){
+      let i=0;
+      const prep=n=>{const im=imgs[n%imgs.length];if(im&&!im.getAttribute('src')&&im.dataset.src)im.src=im.dataset.src;return im};
+      prep(1);
+      setInterval(()=>{
+        if(document.hidden)return;
+        const next=prep(i+1);
+        if(!next.complete)return; // 下一張還沒載好就再等一輪
+        imgs[i].classList.remove('on');i=(i+1)%imgs.length;next.classList.add('on');prep(i+1);
+      },4000);
+    }
+  }
 
   // 服務：點清單換左邊字卡
   const list=$('svcItems');
