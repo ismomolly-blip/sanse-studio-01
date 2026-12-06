@@ -27,7 +27,8 @@ export default {
 };
 
 // ---------- 專案洽詢表單 ----------
-const LIMITS = { name: 100, email: 200, service: 100, budget: 100, message: 5000 };
+const LIMITS = { name: 100, contact_method: 10, email: 200, line: 100, phone: 40, call_time: 50, service: 100, industry: 100, budget: 100, direction: 100, message: 5000 };
+const WAYS = ['Email', 'LINE', '電話'];
 
 async function inquiry(request, env, url) {
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
@@ -41,22 +42,31 @@ async function inquiry(request, env, url) {
 
   // 垃圾表單：隱藏欄位被填了就當作成功，但不寄信
   if (String(form.get('bot-field') || '').trim()) return json({ ok: true });
-  if (!f.name || !f.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return json({ ok: false, error: 'fields' }, 400);
+  // 必填：姓名、聯絡方式（與對應的 Email／LINE ID／手機）、設計需求、需求說明
+  const way = WAYS.includes(f.contact_method) ? f.contact_method : 'Email';
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+  const wayOk = way === 'Email' ? emailOk : way === 'LINE' ? !!f.line : f.phone.replace(/\D/g, '').length >= 8;
+  if (!f.name || !f.message || !f.service || !wayOk) return json({ ok: false, error: 'fields' }, 400);
 
   const time = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
+  const contactLine = way === 'Email' ? `Email：${f.email}` : way === 'LINE' ? `LINE ID：${f.line}` : `手機：${f.phone}${f.call_time ? `（方便聯絡：${f.call_time}）` : ''}`;
   const text = [
     '官網收到一筆新的專案洽詢：',
     '',
     `姓名／品牌：${f.name}`,
-    `Email：${f.email}`,
-    `設計需求：${f.service || '未選擇'}`,
-    `預算範圍：${f.budget || '未選擇'}`,
+    `希望聯絡方式：${way}`,
+    contactLine,
+    ...(way !== 'Email' && emailOk ? [`Email：${f.email}`] : []),
+    `設計需求：${f.service}`,
+    `產業別：${f.industry || '未填'}`,
+    `預算範圍：${f.budget || '未填'}`,
+    `諮詢方向：${f.direction || '未填'}`,
     `送出時間：${time}`,
     '',
     '需求說明：',
     f.message,
     '',
-    '— 直接回覆這封信，就會寄給客戶。',
+    way === 'Email' ? '— 直接回覆這封信，就會寄給客戶。' : `— 客戶希望用 ${way} 聯絡，請依上方資料回覆。`,
   ].join('\n');
 
   // 收件者可以有好幾個（FORM_TO 用逗號分隔），分開寄，其中一個失敗不影響其他人
@@ -64,8 +74,8 @@ async function inquiry(request, env, url) {
   const results = await Promise.allSettled(to.map(addr => env.EMAIL.send({
     from: { email: env.FORM_FROM, name: 'SANSÉ 官網洽詢' },
     to: addr,
-    replyTo: { email: f.email, name: f.name },
-    subject: `【官網洽詢】${f.name}｜${f.service || '未選擇需求'}`,
+    ...(emailOk ? { replyTo: { email: f.email, name: f.name } } : {}),
+    subject: `【官網洽詢】${f.name}｜${f.service}｜${way}回覆`,
     text,
   })));
   results.forEach((r, i) => { if (r.status === 'rejected') console.error('inquiry email failed', to[i], r.reason && r.reason.code, r.reason && r.reason.message); });

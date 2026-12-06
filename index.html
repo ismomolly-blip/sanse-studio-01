@@ -98,13 +98,21 @@
     <div class="inqHead"><h3 id="fTitle"></h3><p class="en" id="fTitleEn"></p></div>
     <form name="inquiry" id="inqForm" method="POST" action="/api/inquiry" novalidate>
       <p class="hp"><label>請勿填寫 <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <div class="row2">
-        <label class="fld"><span>姓名 / 品牌名稱 <em>*</em></span><input id="fName" name="name" type="text" placeholder="您的姓名或公司名稱" autocomplete="name" required></label>
-        <label class="fld"><span>聯絡 Email <em>*</em></span><input id="fEmail" name="email" type="email" placeholder="Email" autocomplete="email" required></label>
+      <label class="fld"><span>姓名 / 品牌名稱 <em>*</em></span><input id="fName" name="name" type="text" placeholder="您的姓名或公司名稱" autocomplete="name" required></label>
+      <fieldset class="fld"><legend>希望聯絡方式 <em>*</em></legend>
+        <div class="radios ways3" id="fWay"><label><input type="radio" name="contact_method" value="Email" checked> Email 回覆</label><label><input type="radio" name="contact_method" value="LINE"> LINE 回覆</label><label><input type="radio" name="contact_method" value="電話"> 電話回覆</label></div>
+      </fieldset>
+      <label class="fld" data-way="Email"><span>聯絡 Email <em>*</em></span><input id="fEmail" name="email" type="email" placeholder="Email" autocomplete="email"></label>
+      <label class="fld" data-way="LINE" hidden><span>LINE ID <em>*</em></span><input id="fLine" name="line" type="text" placeholder="您的 LINE ID" autocomplete="off"></label>
+      <div class="row2" data-way="電話" hidden>
+        <label class="fld"><span>手機號碼 <em>*</em></span><input id="fPhone" name="phone" type="tel" placeholder="09xx-xxx-xxx" autocomplete="tel"></label>
+        <label class="fld"><span>方便聯絡時間（選填）</span><select id="fCallTime" name="call_time"></select></label>
       </div>
-      <label class="fld"><span>設計需求</span><select id="fService" name="service"></select></label>
-      <fieldset class="fld"><legend>預計專案預算</legend><div class="radios" id="fBudget"></div></fieldset>
-      <label class="fld"><span>專案需求與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請簡單介紹您的品牌及設計需求..." required></textarea></label>
+      <label class="fld"><span>設計需求 <em>*</em></span><select id="fService" name="service" required></select></label>
+      <label class="fld"><span>產業別（選填）</span><select id="fIndustry" name="industry"></select></label>
+      <fieldset class="fld"><legend>預計專案預算（選填）</legend><div class="radios" id="fBudget"></div></fieldset>
+      <fieldset class="fld"><legend>諮詢方向（選填）</legend><div class="radios" id="fDirection"></div></fieldset>
+      <label class="fld"><span>需求說明與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請簡單介紹您的品牌及設計需求..." required></textarea></label>
       <div class="send"><button class="btn solid" type="submit" id="fSend">送出洽詢</button><p id="fStatus" role="status" aria-live="polite"></p></div>
       <p class="fPriv" id="fPriv"></p>
     </form>
@@ -229,18 +237,25 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
 
   // 專案洽詢表單：送到 /api/inquiry（Cloudflare Worker），由 Worker 寄 Email 通知
   const form=$('inqForm'),stat=$('fStatus'),ct=d.contact||{};
-  const need=[$('fName'),$('fEmail'),$('fMsg')];
-  need.forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
+  // 依「希望聯絡方式」顯示對應欄位（Email／LINE ID／手機）
+  const way=()=>(form.querySelector('input[name=contact_method]:checked')||{}).value||'Email';
+  const showWay=()=>{const w=way();form.querySelectorAll('[data-way]').forEach(el=>{el.hidden=el.dataset.way!==w})};
+  $('fWay').addEventListener('change',showWay);showWay();
+  const wayField={Email:$('fEmail'),LINE:$('fLine'),'電話':$('fPhone')};
+  const okVal=el=>{const v=el.value.trim();if(!v)return false;if(el.type==='email')return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);if(el.type==='tel')return v.replace(/\D/g,'').length>=8;return true};
+  [$('fName'),$('fEmail'),$('fLine'),$('fPhone'),$('fService'),$('fMsg')].forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
   form.addEventListener('submit',async e=>{
     e.preventDefault();stat.className='';
-    const bad=need.filter(el=>!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())));
-    need.forEach(el=>el.setAttribute('aria-invalid',String(bad.includes(el))));
+    const need=[$('fName'),wayField[way()],$('fService'),$('fMsg')];
+    form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+    const bad=need.filter(el=>!okVal(el));
+    bad.forEach(el=>el.setAttribute('aria-invalid','true'));
     if(bad.length){stat.className='err';stat.textContent='請填寫'+bad.map(el=>el.closest('.fld').querySelector('span').textContent.replace('*','').trim()).join('、')+'。';bad[0].focus();return}
     const btn=$('fSend');btn.disabled=true;stat.textContent='送出中…';
     try{
       const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
       if(!r.ok)throw new Error(r.status);
-      const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇'});form.reset();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
+      const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇',contact_method:fd.get('contact_method')||'',industry:fd.get('industry')||'未選擇'});form.reset();showWay();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
     }catch(err){
       stat.className='err';stat.textContent='目前無法送出，請改用 LINE '+(ct.line||'')+' 或 Email '+(ct.email||'')+' 與我們聯繫。';
     }finally{btn.disabled=false}

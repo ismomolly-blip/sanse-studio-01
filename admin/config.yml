@@ -264,6 +264,9 @@ collections:
           - { name: form_title, label: 表單標題, widget: string }
           - { name: form_title_en, label: 表單英文副標, widget: string, required: false }
           - { name: budgets, label: 預算選項, widget: list, required: false }
+          - { name: industries, label: 產業別選項（表單選填）, widget: list, required: false }
+          - { name: directions, label: 諮詢方向選項（表單選填）, widget: list, required: false }
+          - { name: call_times, label: 方便聯絡時間選項（選電話回覆時出現）, widget: list, required: false }
           - { name: form_success, label: 送出成功後顯示的文字, widget: string }
 
       - name: privacy

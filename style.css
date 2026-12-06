@@ -198,6 +198,8 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .fld select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%2333362f' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 20px center;padding-right:48px}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:#282B26;box-shadow:0 0 0 3px rgba(83,94,77,.22)}
 .fld input[aria-invalid=true],.fld textarea[aria-invalid=true]{border-color:#a3533a}
+.fld[hidden],.row2[hidden]{display:none}
+.ways3{grid-template-columns:repeat(3,minmax(0,max-content));gap:4px 28px}
 .radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 20px;margin-top:4px}
 .radios label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:16px}
 .radios input{appearance:none;width:22px;height:22px;min-height:0;padding:0;flex:none;border:1px solid #929A82;border-radius:50%;background:#fff;margin:0;display:grid;place-items:center;cursor:pointer}
