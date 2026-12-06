@@ -17,7 +17,9 @@
   "vars": {
     "SITE_HOST": "sanse-studio.com",
     "FORM_FROM": "form@sanse-studio.com",
-    "FORM_TO": "info.sanse.design@gmail.com"
+    "FORM_TO": "info.sanse.design@gmail.com",
+    // 後台 GitHub 登入（OAuth App「SANSE 網站後台」）；金鑰 GITHUB_CLIENT_SECRET 存在 Cloudflare 的 Secret，不放在這裡
+    "GITHUB_CLIENT_ID": "Ov23liEfumIav1lZFimC"
   },
   "observability": { "enabled": true }
 }
