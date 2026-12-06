@@ -10,14 +10,14 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // 洽詢表單通知信：只能寄到這個已驗證的信箱
+  // 洽詢表單通知信：只能寄到這些已在 Cloudflare 驗證過的信箱
   "send_email": [
-    { "name": "EMAIL", "destination_address": "info.sanse.design@gmail.com" }
+    { "name": "EMAIL", "allowed_destination_addresses": ["info.sanse.design@gmail.com", "ismomolly@gmail.com"] }
   ],
   "vars": {
     "SITE_HOST": "sanse-studio.com",
     "FORM_FROM": "form@sanse-studio.com",
-    "FORM_TO": "info.sanse.design@gmail.com",
+    "FORM_TO": "info.sanse.design@gmail.com,ismomolly@gmail.com",
     // 後台 GitHub 登入（OAuth App「SANSE 網站後台」）；金鑰 GITHUB_CLIENT_SECRET 存在 Cloudflare 的 Secret，不放在這裡
     "GITHUB_CLIENT_ID": "Ov23liEfumIav1lZFimC"
   },
@@ -27,11 +27,11 @@
     "vars": {
       "SITE_HOST": "sanse-studio.com",
       "FORM_FROM": "form@sanse-studio.com",
-      "FORM_TO": "info.sanse.design@gmail.com",
+      "FORM_TO": "info.sanse.design@gmail.com,ismomolly@gmail.com",
       "GITHUB_CLIENT_ID": "Ov23liEfumIav1lZFimC"
     },
     "send_email": [
-      { "name": "EMAIL", "destination_address": "info.sanse.design@gmail.com" }
+      { "name": "EMAIL", "allowed_destination_addresses": ["info.sanse.design@gmail.com", "ismomolly@gmail.com"] }
     ]
   }
 }

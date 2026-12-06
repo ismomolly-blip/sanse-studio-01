@@ -59,18 +59,17 @@ async function inquiry(request, env, url) {
     '— 直接回覆這封信，就會寄給客戶。',
   ].join('\n');
 
-  try {
-    await env.EMAIL.send({
-      from: { email: env.FORM_FROM, name: 'SANSÉ 官網洽詢' },
-      to: env.FORM_TO,
-      replyTo: { email: f.email, name: f.name },
-      subject: `【官網洽詢】${f.name}｜${f.service || '未選擇需求'}`,
-      text,
-    });
-  } catch (e) {
-    console.error('inquiry email failed', e && e.code, e && e.message);
-    return json({ ok: false, error: 'send' }, 502);
-  }
+  // 收件者可以有好幾個（FORM_TO 用逗號分隔），分開寄，其中一個失敗不影響其他人
+  const to = String(env.FORM_TO || '').split(',').map(x => x.trim()).filter(Boolean);
+  const results = await Promise.allSettled(to.map(addr => env.EMAIL.send({
+    from: { email: env.FORM_FROM, name: 'SANSÉ 官網洽詢' },
+    to: addr,
+    replyTo: { email: f.email, name: f.name },
+    subject: `【官網洽詢】${f.name}｜${f.service || '未選擇需求'}`,
+    text,
+  })));
+  results.forEach((r, i) => { if (r.status === 'rejected') console.error('inquiry email failed', to[i], r.reason && r.reason.code, r.reason && r.reason.message); });
+  if (!results.some(r => r.status === 'fulfilled')) return json({ ok: false, error: 'send' }, 502);
   return json({ ok: true });
 }
 
