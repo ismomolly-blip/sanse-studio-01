@@ -57,7 +57,7 @@ function fill(html, sec) {
     if (!re.test(html)) { console.warn('找不到區塊：', id); continue; }
     html = html.replace(re, (m, open, tag, close) => open + sec[id] + close);
   }
-  return html.replace('<html lang="zh-Hant-TW">', '<html lang="zh-Hant-TW" data-built>');
+  return html.replace('<html lang="zh-Hant-TW">', `<html lang="zh-Hant-TW" data-built${data.__cdn ? ' data-cdn' : ''}>`);
 }
 function headTags({ title, desc, url, image, type, ld, home }) {
   const h = [];

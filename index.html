@@ -143,7 +143,7 @@ const R=window.RENDER,$=id=>document.getElementById(id);
 const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 Promise.all(R.NAMES.map(get)).then(arr=>{
   const d={};R.NAMES.forEach((n,i)=>d[n]=arr[i]);
-  const built=document.documentElement.hasAttribute('data-built');d.__cdn=built;
+  const built=document.documentElement.hasAttribute('data-built'),cdn=document.documentElement.hasAttribute('data-cdn');d.__cdn=cdn; // 預覽網址沒有圖片縮圖功能，data-cdn 由 build.js 決定
   const site=d.site;
   const track=(n,p)=>{if(window.sanseTrack)sanseTrack(n,p)}; // 流量追蹤：analytics.js
   // 發布版已經把內容寫進網頁，這裡只在本機或預覽時補上內容
@@ -217,9 +217,9 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   // 作品：點擊放大，可左右切換
   const lb=$('lb'),lbImg=$('lbImg');
   let cur=null,ci=0,last=null;
-  const paint=()=>{const w=W[cur];lbImg.src=R.img(w.imgs[ci],1600,built);lbImg.alt=w.title+'（第 '+(ci+1)+' 張）';$('lbCap').textContent=w.title;$('lbLink').href=R.workUrl(w.slug,built);$('lbNum').textContent=(ci+1)+' / '+w.imgs.length;
+  const paint=()=>{const w=W[cur];lbImg.src=R.img(w.imgs[ci],1600,cdn);lbImg.alt=w.title+'（第 '+(ci+1)+' 張）';$('lbCap').textContent=w.title;$('lbLink').href=R.workUrl(w.slug,built);$('lbNum').textContent=(ci+1)+' / '+w.imgs.length;
     const one=w.imgs.length<2;$('lbPrev').hidden=one;$('lbNext').hidden=one;
-    [1,-1].forEach(k=>{const p=new Image();p.src=R.img(w.imgs[(ci+k+w.imgs.length)%w.imgs.length],1600,built)})};
+    [1,-1].forEach(k=>{const p=new Image();p.src=R.img(w.imgs[(ci+k+w.imgs.length)%w.imgs.length],1600,cdn)})};
   const open=(wi,i)=>{cur=wi;ci=i;last=document.activeElement;paint();track('view_work',{work_title:W[wi].title,work_category:W[wi].category,image_count:W[wi].imgs.length});lb.hidden=false;lbOpen=true;document.documentElement.style.overflow='hidden';$('lbClose').focus()};
   const close=()=>{lb.hidden=true;lbOpen=false;document.documentElement.style.overflow='';if(last)last.focus()};
   const step=k=>{const n=W[cur].imgs.length;ci=(ci+k+n)%n;paint();track('view_work_image',{work_title:W[cur].title,image_number:ci+1})};
