@@ -165,7 +165,7 @@ collections:
                   - { name: label, label: 項目, widget: string }
                   - { name: value, label: 價格, widget: string }
               - name: flow
-                label: 服務流程圖（可留空）
+                label: 服務流程圖（目前網站不顯示，資料先保留）
                 widget: object
                 required: false
                 collapsed: true

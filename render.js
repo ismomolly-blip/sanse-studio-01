@@ -63,7 +63,7 @@
     }));
   }
 
-  // 服務流程圖（服務地圖）
+  // 服務流程圖（服務地圖）：2026-12 起網站不顯示（使用者覺得太冗長），保留函式與後台資料以便日後恢復
   function flow(fl) {
     if (!fl || !((fl.start || []).length || (fl.accept || []).length || (fl.decline || []).length)) return '';
     const box = s => `<div class="fbox${s.highlight ? ' hl' : ''}">${s.label ? `<small>${esc(s.label)}</small>` : ''}<b>${esc(s.title)}</b>${s.desc ? `<span>${lines(s.desc)}</span>` : ''}</div>`;
@@ -90,7 +90,6 @@
       ((f.rows || []).length ? `<ul>${f.rows.map(r => `<li><span>${esc(r.label)}</span><span>${esc(r.value)}</span></li>`).join('')}</ul>` : '') +
       ((f.extras || []).length ? `<div class="extras"><p class="xtitle">${esc(f.extras_title || '加購與追加')}</p><ul>${f.extras.map(r => `<li><span>${esc(r.label)}</span><span class="num">${esc(r.value)}</span></li>`).join('')}</ul></div>` : '') +
       (f.note ? `<p class="note">${esc(f.note)}</p>` : '') +
-      flow(f.flow) +
       (() => { const pg = (pgs || []).find(p => p.service === f.name); return pg ? `<a class="more" href="${esc(pageUrl(pg.slug, built))}">${esc(L(site, 'service_more', '看完整介紹與作品'))}<span aria-hidden="true"> →</span></a>` : ''; })() +
       `<a class="btn go" href="#inquiry">${esc(L(site, 'ask_button', '詢問這項服務'))}</a>`;
   }
