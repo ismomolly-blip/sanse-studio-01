@@ -8,5 +8,11 @@
 </head>
 <body>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    // 後台左側選單的「網站統計」：開啟 Google Analytics（只有登入後台的人看得到，網站頁面不顯示）
+    if (window.CMS && CMS.registerAdditionalLink) {
+      CMS.registerAdditionalLink({ id: 'analytics', title: '網站統計（Google Analytics）', data: 'https://analytics.google.com/analytics/web/' });
+    }
+  </script>
 </body>
 </html>
