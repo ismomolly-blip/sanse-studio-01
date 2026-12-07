@@ -7,6 +7,8 @@
   const img = (u, w, cdn) => (!cdn || /^https:/.test(u)) ? u : `/cdn-cgi/image/width=${w},quality=78,format=auto/${String(u).replace(/^\/+/, '')}`;
   const srcset = (u, cdn, ws = [400, 800, 1200]) => cdn ? ws.map(w => `${img(u, w, cdn)} ${w}w`).join(', ') : '';
   const HERO_W = [640, 960, 1280, 1600];
+  // 首頁大圖統一裁成 16:10：每張輪播圖的像素面積一樣，換圖時瀏覽器不會把下一張當成新的「最大內容」而拖慢 LCP 分數
+  const heroImg = (u, w, cdn) => (!cdn || /^https:/.test(u)) ? u : `/cdn-cgi/image/width=${w},height=${Math.round(w * 10 / 16)},fit=cover,quality=78,format=auto/${String(u).replace(/^\/+/, '')}`;
   const SIZES = '(max-width:700px) 50vw, (max-width:1000px) 33vw, 240px'; // 首頁精選作品：手機 2 欄、平板 3 欄、桌機 5 欄
   const L = (site, k, d) => (site.labels && site.labels[k]) || d;
   const lines = t => String(t || '').split('\n').map(esc).join('<br>');
@@ -121,8 +123,8 @@
           : W.map(w => w.imgs[0])).map(safeImg).filter(Boolean);
         const cdn = !!d.__cdn;
         // 依螢幕寬度載入合適尺寸（手機不必下載 1600px 大圖）；第一張立即載入，其餘輪播到才載入
-        return list.map((u, n) => { const ss = srcset(u, cdn, HERO_W); const a = n ? 'data-' : '';
-          return `<img ${a}src="${esc(img(u, 1600, cdn))}"${ss ? ` ${a}srcset="${esc(ss)}" sizes="100vw"` : ''} alt="" ${n ? '' : 'class="on" fetchpriority="high" '}decoding="async">`; }).join('');
+        return list.map((u, n) => { const ss = cdn ? HERO_W.map(w => `${heroImg(u, w, cdn)} ${w}w`).join(', ') : ''; const a = n ? 'data-' : '';
+          return `<img ${a}src="${esc(heroImg(u, 1600, cdn))}"${ss ? ` ${a}srcset="${esc(ss)}" sizes="100vw"` : ''} alt="" ${n ? '' : 'class="on" fetchpriority="high" '}decoding="async">`; }).join('');
       })(),
       heroSub: esc(home.sub), heroTitle: lines(home.hero_title), heroText: paras(home.hero_text),
       facts: (home.facts || []).map(f => `<div><b class="num">${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join(''),
