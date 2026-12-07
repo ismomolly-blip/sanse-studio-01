@@ -8,11 +8,15 @@
 </head>
 <body>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <!-- 「網站統計」按鈕：只在後台出現，開啟 Google Analytics；網站頁面不顯示 -->
+  <a id="gaLink" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener"
+     style="position:fixed;left:16px;bottom:16px;z-index:9999;display:none;padding:10px 16px;border-radius:999px;background:#282B26;color:#fff;font:14px/1.2 -apple-system,'Noto Sans TC',sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">網站統計 ↗</a>
   <script>
-    // 後台左側選單的「網站統計」：開啟 Google Analytics（只有登入後台的人看得到，網站頁面不顯示）
-    if (window.CMS && CMS.registerAdditionalLink) {
-      CMS.registerAdditionalLink({ id: 'analytics', title: '網站統計（Google Analytics）', data: 'https://analytics.google.com/analytics/web/' });
-    }
+    // 登入後台後才顯示（登入畫面不顯示）
+    setInterval(function () {
+      var inApp = /#\/(collections|media|page)/.test(location.hash);
+      document.getElementById('gaLink').style.display = inApp ? 'inline-block' : 'none';
+    }, 800);
   </script>
 </body>
 </html>
