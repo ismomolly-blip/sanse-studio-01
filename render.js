@@ -3,10 +3,11 @@
 (function (root) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const safeImg = u => { u = String(u || '').trim(); return /^(https:\/\/|\/(?!\/)|images\/)/.test(u) ? u : ''; };
-  // 發布到 Netlify 後，圖片經 Netlify Image CDN 自動縮小並轉成 WebP/AVIF
+  // 發布後圖片經 Cloudflare 圖片縮圖（/cdn-cgi/image/）自動縮小並轉成 WebP/AVIF
   const img = (u, w, cdn) => (!cdn || /^https:/.test(u)) ? u : `/cdn-cgi/image/width=${w},quality=78,format=auto/${String(u).replace(/^\/+/, '')}`;
-  const srcset = (u, cdn) => cdn ? [480, 800, 1200].map(w => `${img(u, w, cdn)} ${w}w`).join(', ') : '';
-  const SIZES = '(max-width:560px) 100vw, (max-width:900px) 50vw, 380px';
+  const srcset = (u, cdn, ws = [400, 800, 1200]) => cdn ? ws.map(w => `${img(u, w, cdn)} ${w}w`).join(', ') : '';
+  const HERO_W = [640, 960, 1280, 1600];
+  const SIZES = '(max-width:700px) 50vw, (max-width:1000px) 33vw, 240px'; // 首頁精選作品：手機 2 欄、平板 3 欄、桌機 5 欄
   const L = (site, k, d) => (site.labels && site.labels[k]) || d;
   const lines = t => String(t || '').split('\n').map(esc).join('<br>');
   const paras = t => String(t || '').split(/\n\s*\n/).filter(Boolean).map(p => `<p>${lines(p)}</p>`).join('');
@@ -119,7 +120,9 @@
           ? (home.hero_images || []).map(x => typeof x === 'string' ? x : (x && x.image))
           : W.map(w => w.imgs[0])).map(safeImg).filter(Boolean);
         const cdn = !!d.__cdn;
-        return list.map((u, n) => `<img ${n ? 'data-src' : 'src'}="${esc(img(u, 1600, cdn))}" alt="" ${n ? '' : 'class="on" fetchpriority="high" '}decoding="async">`).join('');
+        // 依螢幕寬度載入合適尺寸（手機不必下載 1600px 大圖）；第一張立即載入，其餘輪播到才載入
+        return list.map((u, n) => { const ss = srcset(u, cdn, HERO_W); const a = n ? 'data-' : '';
+          return `<img ${a}src="${esc(img(u, 1600, cdn))}"${ss ? ` ${a}srcset="${esc(ss)}" sizes="100vw"` : ''} alt="" ${n ? '' : 'class="on" fetchpriority="high" '}decoding="async">`; }).join('');
       })(),
       heroSub: esc(home.sub), heroTitle: lines(home.hero_title), heroText: paras(home.hero_text),
       facts: (home.facts || []).map(f => `<div><b class="num">${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join(''),

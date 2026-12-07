@@ -11,7 +11,7 @@
 <!--SEO-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="stylesheet" href="style.css?v=20261205">
 </head>
 <body>
@@ -159,7 +159,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
     const imgs=[...document.querySelectorAll('#heroSlides img')];
     if(imgs.length>1){
       let i=0;
-      const prep=n=>{const im=imgs[n%imgs.length];if(im&&!im.getAttribute('src')&&im.dataset.src)im.src=im.dataset.src;return im};
+      const prep=n=>{const im=imgs[n%imgs.length];if(im&&!im.getAttribute('src')&&im.dataset.src){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src}return im};
       prep(1);
       setInterval(()=>{
         if(document.hidden)return;

@@ -106,6 +106,11 @@ const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'Breadcrumb
 {
   data.__base = '';
   let html = bust(fill(read('index.html'), R.sections(data)));
+  // 首頁第一張大圖是最大內容（LCP），在 <head> 預先載入
+  {
+    const m = html.match(/<div class="slides" id="heroSlides"[^>]*>\s*<img src="([^"]+)"(?: srcset="([^"]+)")?/);
+    if (m) html = html.replace('</head>', `<link rel="preload" as="image" href="${m[1]}"${m[2] ? ` imagesrcset="${m[2]}" imagesizes="100vw"` : ''} fetchpriority="high">\n</head>`);
+  }
   const title = site.page_title || brand;
   const desc = site.description || '';
   html = setTitle(html, title, desc);
@@ -320,7 +325,7 @@ fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="zh-Hant
 // robots.txt 和網站地圖
 const today = new Date().toISOString().slice(0, 10);
 const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `# 最後發布：${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Last published: ${stamp}\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /article.html\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
   const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('') +
