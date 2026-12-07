@@ -202,7 +202,9 @@
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目'))}</a><span aria-hidden="true">／</span><span>${esc(pg.title)}</span>`,
       aKicker: esc(pg.kicker || ''), aTitle: esc(pg.title), aDate: '',
-      aCover: pics.length ? `<div class="sgal">${pics.map(([u, t], i) => `<img src="${esc(built ? img(u, 800, !!d.__cdn) : u)}" alt="${esc(t)}" width="800" height="800" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async">`).join('')}</div>` : '',
+      // 服務專頁作品圖：依螢幕寬度載入合適尺寸；第一張優先載入（通常是最大內容 LCP）
+      aCover: pics.length ? `<div class="sgal">${pics.map(([u, t], i) => { const cdn = built && !!d.__cdn; const ss = srcset(u, cdn, [320, 480, 800]);
+        return `<img src="${esc(built ? img(u, 800, cdn) : u)}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:520px) 50vw, (max-width:760px) 33vw, 250px"` : ''} alt="${esc(t)}" width="800" height="800" loading="${i < 3 ? 'eager' : 'lazy'}"${i ? '' : ' fetchpriority="high"'} decoding="async">`; }).join('')}</div>` : '',
       aBody: (pg.intro ? `<p class="lead">${esc(pg.intro)}</p>` : '') +
         `<dl class="sfacts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` + caseLinks +
         md(pg.body, built) +
