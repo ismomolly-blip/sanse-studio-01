@@ -259,7 +259,7 @@ for (const w of liveWorks) {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name, description: desc, url: url || undefined,
     inLanguage: 'zh-Hant-TW', isPartOf: siteId ? { '@id': siteId } : undefined, about: w.category || undefined,
     creator: orgRef,
-    mainEntity: { '@type': 'ImageGallery', name, image: w.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: R.workAlt(w, n, site), creator: { '@id': orgId } })) }
+    mainEntity: { '@type': 'ImageGallery', name, image: w.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: R.workAlt(w, n, site), creator: { '@type': 'Organization', '@id': orgId, name: brand }, creditText: brand, copyrightNotice: `© ${brand}` })) }
   }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品集'), base ? base + '/works/' : ''], [w.title, url]])];
   html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: abs(w.imgs[0]), type: 'website', ld }));
   fs.mkdirSync(path.join(OUT, 'works', w.slug), { recursive: true });
