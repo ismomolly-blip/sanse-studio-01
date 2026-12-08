@@ -14,6 +14,11 @@
   "send_email": [
     { "name": "EMAIL", "allowed_destination_addresses": ["info.sanse.design@gmail.com", "ismomolly@gmail.com"] }
   ],
+  // 洽詢表單防灌爆：同一個 IP 每 60 秒最多 3 次
+  "ratelimits": [
+    { "name": "INQUIRY_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
+  ],
+  // 真人驗證 Turnstile 的金鑰 TURNSTILE_SECRET 存在 Cloudflare 的 Secret，不放在這裡（網頁用的公開 site key 寫在 index.html）
   "vars": {
     "SITE_HOST": "sanse-studio.com",
     "FORM_FROM": "form@sanse-studio.com",
@@ -32,6 +37,9 @@
     },
     "send_email": [
       { "name": "EMAIL", "allowed_destination_addresses": ["info.sanse.design@gmail.com", "ismomolly@gmail.com"] }
+    ],
+    "ratelimits": [
+      { "name": "INQUIRY_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
     ]
   }
 }

@@ -97,7 +97,7 @@
   <div class="in inq" id="inquiry">
     <div class="inqHead"><h3 id="fTitle"></h3><p class="en" id="fTitleEn"></p></div>
     <form name="inquiry" id="inqForm" method="POST" action="/api/inquiry" novalidate>
-      <p class="hp"><label>請勿填寫 <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <p class="hp" aria-hidden="true"><label>請勿填寫 <input name="bot-field" tabindex="-1" autocomplete="off"></label><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></p>
       <label class="fld"><span>姓名 / 品牌名稱 <em>*</em></span><input id="fName" name="name" type="text" placeholder="您的姓名或公司名稱" autocomplete="name" required></label>
       <fieldset class="fld"><legend>希望聯絡方式 <em>*</em></legend>
         <div class="radios ways3" id="fWay"><label><input type="radio" name="contact_method" value="Email" checked> Email 回覆</label><label><input type="radio" name="contact_method" value="LINE"> LINE 回覆</label><label><input type="radio" name="contact_method" value="電話"> 電話回覆</label></div>
@@ -113,6 +113,7 @@
       <fieldset class="fld"><legend>預計專案預算（選填）</legend><div class="radios" id="fBudget"></div></fieldset>
       <fieldset class="fld"><legend>諮詢方向（選填）</legend><div class="radios" id="fDirection"></div></fieldset>
       <label class="fld"><span>需求說明與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請簡單介紹您的品牌及設計需求..." required></textarea></label>
+      <div class="captcha" id="fCaptcha"></div>
       <div class="send"><button class="btn solid" type="submit" id="fSend">送出洽詢</button><p id="fStatus" role="status" aria-live="polite"></p></div>
       <p class="fPriv" id="fPriv"></p>
     </form>
@@ -245,6 +246,13 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   const wayField={Email:$('fEmail'),LINE:$('fLine'),'電話':$('fPhone')};
   const okVal=el=>{const v=el.value.trim();if(!v)return false;if(el.type==='email')return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);if(el.type==='tel')return v.replace(/\D/g,'').length>=8;return true};
   [$('fName'),$('fEmail'),$('fLine'),$('fPhone'),$('fService'),$('fMsg')].forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
+  // 防機器人：Cloudflare Turnstile 真人驗證（捲到表單附近才載入，不拖慢首頁）＋記錄填寫時間
+  const TS_KEY='0x4AAAAAAGmYL7s9_tn2dCb8',t0=Date.now();let tsId=null,tsLoad=null;
+  const loadTs=()=>tsLoad||(tsLoad=new Promise(res=>{window.__tsReady=()=>{try{tsId=turnstile.render('#fCaptcha',{sitekey:TS_KEY,language:'zh-tw',theme:'light',size:'flexible',action:'inquiry'})}catch(e){}res()};const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';s.async=true;s.onerror=()=>res();document.head.appendChild(s)}));
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadTs()}},{rootMargin:'600px'});io.observe(form)}else loadTs();
+  form.addEventListener('focusin',loadTs,{once:true});
+  const tsToken=()=>{try{return tsId!==null?turnstile.getResponse(tsId)||'':''}catch(e){return''}};
+  const tsReset=()=>{try{if(tsId!==null)turnstile.reset(tsId)}catch(e){}};
   form.addEventListener('submit',async e=>{
     e.preventDefault();stat.className='';
     const need=[$('fName'),wayField[way()],$('fService'),$('fMsg')];
@@ -252,14 +260,18 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
     const bad=need.filter(el=>!okVal(el));
     bad.forEach(el=>el.setAttribute('aria-invalid','true'));
     if(bad.length){stat.className='err';stat.textContent='請填寫'+bad.map(el=>el.closest('.fld').querySelector('span').textContent.replace('*','').trim()).join('、')+'。';bad[0].focus();return}
+    await loadTs();
+    if(tsId!==null&&!tsToken()){stat.className='err';stat.textContent='請先完成下方的真人驗證，再按送出。';return}
     const btn=$('fSend');btn.disabled=true;stat.textContent='送出中…';
     try{
-      const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
-      if(!r.ok)throw new Error(r.status);
+      const body=new URLSearchParams(new FormData(form));body.set('elapsed',String(Date.now()-t0));
+      const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+      if(!r.ok){const j=await r.json().catch(()=>({}));const er=new Error(r.status);er.code=j.error;throw er}
       const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇',contact_method:fd.get('contact_method')||'',industry:fd.get('industry')||'未選擇'});form.reset();showWay();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
     }catch(err){
-      stat.className='err';stat.textContent='目前無法送出，請改用 LINE '+(ct.line||'')+' 或 Email '+(ct.email||'')+' 與我們聯繫。';
-    }finally{btn.disabled=false}
+      stat.className='err';
+      stat.textContent=err.code==='captcha'?'真人驗證沒有通過或已逾時，請重新完成驗證後再送出。':err.code==='rate'?'送出次數太頻繁，請稍候幾分鐘再試，或改用 LINE '+(ct.line||'')+' 與我們聯繫。':'目前無法送出，請改用 LINE '+(ct.line||'')+' 或 Email '+(ct.email||'')+' 與我們聯繫。';
+    }finally{btn.disabled=false;tsReset()}
   });
 
   if(location.hash&&!document.documentElement.hasAttribute('data-built')){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}

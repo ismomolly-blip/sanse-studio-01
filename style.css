@@ -207,6 +207,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .radios input:checked{border-color:#282B26}
 .radios input:checked::after{transform:scale(1)}
 .radios input:focus-visible{outline:2px solid #282B26;outline-offset:2px}
+.captcha{margin:4px 0 14px;min-height:65px;max-width:400px}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .send .btn{cursor:pointer;font-family:inherit;background:#282B26;color:#fff;border-color:#282B26}
 .send .btn:hover{background:var(--forest);border-color:var(--forest)}

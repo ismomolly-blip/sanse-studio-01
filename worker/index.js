@@ -34,14 +34,53 @@ async function inquiry(request, env, url) {
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
   const origin = request.headers.get('Origin');
   if (origin && new URL(origin).host !== url.host) return json({ ok: false, error: 'origin' }, 403);
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+
+  // 防機器人 1：同一個 IP 一分鐘最多送 3 次（Cloudflare 速率限制）
+  if (env.INQUIRY_LIMIT) {
+    const { success } = await env.INQUIRY_LIMIT.limit({ key: ip });
+    if (!success) return json({ ok: false, error: 'rate' }, 429);
+  }
 
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'format' }, 400); }
   const f = {};
   for (const k of Object.keys(LIMITS)) f[k] = String(form.get(k) || '').trim().slice(0, LIMITS[k]);
 
-  // 垃圾表單：隱藏欄位被填了就當作成功，但不寄信
-  if (String(form.get('bot-field') || '').trim()) return json({ ok: true });
+  // 防機器人 2：隱藏欄位（真人看不到）被填了、或打開頁面不到 3 秒就送出 → 假裝成功，但不寄信
+  const trap = String(form.get('bot-field') || '').trim() || String(form.get('website') || '').trim();
+  const elapsed = Number(form.get('elapsed'));
+  if (trap || !(elapsed >= 3000)) {
+    console.log('inquiry blocked: honeypot/timing', { ip, trap: !!trap, elapsed });
+    return json({ ok: true });
+  }
+
+  // 防機器人 3：Cloudflare Turnstile 真人驗證（設定了 TURNSTILE_SECRET 才啟用）
+  if (env.TURNSTILE_SECRET) {
+    const token = String(form.get('cf-turnstile-response') || '');
+    if (!token) return json({ ok: false, error: 'captcha' }, 403);
+    const body = new FormData();
+    body.append('secret', env.TURNSTILE_SECRET);
+    body.append('response', token);
+    body.append('remoteip', ip);
+    const v = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body })
+      .then(r => r.json()).catch(() => ({ success: false, 'error-codes': ['network'] }));
+    if (!v.success) {
+      console.log('inquiry blocked: turnstile', { ip, codes: v['error-codes'] });
+      return json({ ok: false, error: 'captcha' }, 403);
+    }
+  }
+
+  // 防機器人 4：同一個 IP 一小時最多 5 筆；同樣內容 10 分鐘內重複送出只寄一次
+  const cache = caches.default;
+  const hourKey = new Request(`https://${url.host}/__rate/inquiry/${encodeURIComponent(ip)}`);
+  const hourHit = await cache.match(hourKey);
+  const hourCount = hourHit ? Number(await hourHit.text()) || 0 : 0;
+  if (hourCount >= 5) return json({ ok: false, error: 'rate' }, 429);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([f.name, f.email, f.line, f.phone, f.message].join('|')));
+  const dupKey = new Request(`https://${url.host}/__rate/dup/${[...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('')}`);
+  if (await cache.match(dupKey)) return json({ ok: true });
+
   // 必填：姓名、聯絡方式（與對應的 Email／LINE ID／手機）、設計需求、需求說明
   const way = WAYS.includes(f.contact_method) ? f.contact_method : 'Email';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
@@ -80,6 +119,10 @@ async function inquiry(request, env, url) {
   })));
   results.forEach((r, i) => { if (r.status === 'rejected') console.error('inquiry email failed', to[i], r.reason && r.reason.code, r.reason && r.reason.message); });
   if (!results.some(r => r.status === 'fulfilled')) return json({ ok: false, error: 'send' }, 502);
+  await Promise.all([
+    cache.put(hourKey, new Response(String(hourCount + 1), { headers: { 'Cache-Control': 'max-age=3600' } })),
+    cache.put(dupKey, new Response('1', { headers: { 'Cache-Control': 'max-age=600' } })),
+  ]).catch(() => {});
   return json({ ok: true });
 }
 
