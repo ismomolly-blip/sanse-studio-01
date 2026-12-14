@@ -113,7 +113,7 @@
     const wt = workTitle(d, p.work);
     const svcPg = pages(d).find(x => x.slug === p.service_page);
     const indPg = pages(d).find(x => x.slug === p.industry_page);
-    const more = projects(d).filter(x => x.slug !== p.slug).slice(0, 6);
+    const more = projects(d).filter(x => x.slug !== p.slug).sort((a, b) => (a.work === p.work ? 0 : 1) - (b.work === p.work ? 0 : 1)).slice(0, 6);
     const info = [['品牌名稱', p.client || p.title], ['設計項目', p.scope], ['產業', p.industry], ['年份', pDate(p.date)]].filter(r => r[1]);
     const pic = (u, n) => { const ss = srcset(u, cdn, [800, 1200, 1600]);
       return `<figure><img src="${esc(bsrc(u, 1600, built, cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
@@ -322,7 +322,7 @@
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'works_index_label', '作品集'))}</span>`,
       aKicker: 'WORKS', aTitle: esc(L(site, 'works_index_title', '作品集')), aDate: '', aCover: '',
       aBody: ((d.works || {}).intro ? `<p class="lead">${esc(d.works.intro)}</p>` : '') +
-        (projects(d).length ? `<h2>專案作品</h2>${pcards(d, projects(d), built)}<h2>作品分類</h2>` : '') +
+        (projects(d).length ? `<h2>專案作品</h2>` + works(d).map(w => { const ps = projects(d).filter(p => p.work === w.slug); return ps.length ? `<h3 class="pgh">${esc(w.title)}</h3>${pcards(d, ps, built)}` : ''; }).join('') + `<h2>作品分類</h2>` : '') +
         `<ul class="wlist">${W.map(w => `<li><a href="${esc(workUrl(w.slug, built))}"><img src="${esc(bsrc(w.imgs[0], 600, built, !!d.__cdn))}" alt="${esc(workAlt(w, 0, site))}" width="600" height="450" loading="lazy" decoding="async"><span class="wt">${esc(w.title)}</span><span class="wc">${w.imgs.length} 張</span></a></li>`).join('')}</ul>`,
       aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
       aMoreTitle: esc(L(site, 'services_title', '服務項目')),

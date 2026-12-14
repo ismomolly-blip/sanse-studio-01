@@ -1,0 +1,22 @@
+{
+  "title": "WCW 醫師名片",
+  "slug": "wcw",
+  "work": "business-card-design",
+  "order": 100,
+  "client": "WCW Wen-Che Wu",
+  "scope": "名片設計",
+  "industry": "醫療類－牙醫",
+  "date": "",
+  "service_page": "business-card-design",
+  "industry_page": "",
+  "seo_title": "",
+  "seo_description": "",
+  "story": "",
+  "concept": "以姓名縮寫 **WCW** 設計字母標誌，三個字母用細線條相連，燙金在深藍色卡紙上，沉穩又有辨識度。\n\n背面改用米白色紙，以細框與金線分隔區塊，整齊排列學經歷與聯絡方式，讓專業資訊一目了然。",
+  "images": [
+    "images/uploads/business-card-design-01.jpg"
+  ],
+  "alts": [
+    "深藍色名片上的金色 WCW 字母標誌，搭配米白色資訊面"
+  ]
+}

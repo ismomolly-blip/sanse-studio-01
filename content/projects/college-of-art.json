@@ -1,0 +1,22 @@
+{
+  "title": "College of Art 藝術學院名片",
+  "slug": "college-of-art",
+  "work": "business-card-design",
+  "order": 101,
+  "client": "College of Art",
+  "scope": "名片設計",
+  "industry": "藝術教育",
+  "date": "",
+  "service_page": "business-card-design",
+  "industry_page": "",
+  "seo_title": "",
+  "seo_description": "",
+  "story": "",
+  "concept": "以 **A、R** 兩個字母的線條交錯組成標誌，筆畫細而俐落，帶出藝術學院的現代感。\n\n名片分成黑、白兩色版本，同一個標誌在深淺紙色上都保持清楚，資訊以小字沿邊排列，留出大量空白。",
+  "images": [
+    "images/uploads/business-card-design-04.jpg"
+  ],
+  "alts": [
+    "黑白兩張名片上的 AR 細線字母標誌"
+  ]
+}
