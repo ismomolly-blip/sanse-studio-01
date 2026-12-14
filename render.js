@@ -95,11 +95,13 @@
   const projectUrl = (p, built) => built ? `/works/${p.work}/${p.slug}/` : `article.html?page=project&p=${encodeURIComponent(p.slug)}`;
   const projectOf = (d, u) => projects(d).find(p => p.imgs.includes(u));
   const workTitle = (d, slug) => (works(d).find(w => w.slug === slug) || {}).title || '作品';
+  // 建置後的頁面在子目錄（/works/類別/專案/），圖片一律用 / 開頭的絕對路徑
+  const bsrc = (u, w, built, cdn) => !built || /^https:/.test(u) ? u : cdn ? img(u, w, true) : '/' + String(u).replace(/^\/+/, '');
   const pDate = s => { const m = String(s || '').match(/^(\d{4})(?:-(\d{2}))?/); return m ? m[1] + (m[2] ? '.' + m[2] : '') : ''; };
   function pcards(d, list, built) {
     const site = d.site || {};
     return list.length ? `<ul class="pcards">${list.map(p => { const ss = srcset(p.imgs[0], built && !!d.__cdn, [400, 600, 800]);
-      return `<li><a href="${esc(projectUrl(p, built))}"><span class="pimg"><img src="${esc(built ? img(p.imgs[0], 600, !!d.__cdn) : p.imgs[0])}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:620px) 100vw, (max-width:900px) 50vw, 360px"` : ''} alt="${esc(p.alts[0] || p.title)}" width="600" height="450" loading="lazy" decoding="async"></span>` +
+      return `<li><a href="${esc(projectUrl(p, built))}"><span class="pimg"><img src="${esc(bsrc(p.imgs[0], 600, built, !!d.__cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:620px) 100vw, (max-width:900px) 50vw, 360px"` : ''} alt="${esc(p.alts[0] || p.title)}" width="600" height="450" loading="lazy" decoding="async"></span>` +
         `<span class="prow"><span class="pt">${esc(p.title)}</span><span class="pc">${esc(workTitle(d, p.work))}</span></span>` +
         `<span class="prow sub"><span>${esc(p.industry || '')}</span><span class="num">${esc(pDate(p.date))}</span></span></a></li>`; }).join('')}</ul>` : '';
   }
@@ -113,7 +115,7 @@
     const more = projects(d).filter(x => x.slug !== p.slug).slice(0, 6);
     const info = [['品牌名稱', p.client || p.title], ['設計項目', p.scope], ['產業', p.industry], ['年份', pDate(p.date)]].filter(r => r[1]);
     const pic = (u, n) => { const ss = srcset(u, cdn, [800, 1200, 1600]);
-      return `<figure><img src="${esc(built ? img(u, 1600, cdn) : u)}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
+      return `<figure><img src="${esc(bsrc(u, 1600, built, cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
     return {
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品集'))}</a><span aria-hidden="true">／</span><a href="${esc(workUrl(p.work, built))}">${esc(wt)}</a><span aria-hidden="true">／</span><span>${esc(p.title)}</span>`,

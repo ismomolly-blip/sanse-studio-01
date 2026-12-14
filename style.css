@@ -348,7 +348,7 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .pcards .pc,.pcards .prow.sub{font-size:13px;color:var(--soft)}
 .pcards .prow.sub{margin-top:4px}
 /* 專案作品頁 */
-.pinfo{border-top:1px solid var(--line,#e2ddd3);border-bottom:1px solid var(--line,#e2ddd3);padding:6px 0 18px;margin-bottom:12px}
+.pinfo{border-bottom:1px solid var(--line,#e2ddd3);padding:6px 0 18px;margin-bottom:12px}
 .pinfo dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 24px;margin:0}
 .pinfo dt{font-size:13px;color:var(--soft);letter-spacing:.06em}
 .pinfo dd{margin:2px 0 0;font-size:16px}
