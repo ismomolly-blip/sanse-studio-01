@@ -363,3 +363,9 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .pcards .pimg img{height:100%!important;max-height:none!important;margin:0!important;aspect-ratio:auto}
 .pgal img{margin:0!important}
 .pcards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+/* 作品集頁：作品分類是次要入口，縮成小方塊（比專案作品卡片小） */
+.wlist{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.wlist img{aspect-ratio:1/1;margin:0 0 4px}
+.wlist .wt{font-size:14px}.wlist .wc{font-size:12px;line-height:1.5}
+@media(max-width:700px){.wlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.wlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
