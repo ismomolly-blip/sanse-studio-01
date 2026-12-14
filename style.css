@@ -361,3 +361,4 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .pcards li{margin:0!important;padding:0!important;list-style:none}
 .pcards li::before{content:none!important}
 .pcards .pimg img{height:100%!important;max-height:none!important;margin:0!important;aspect-ratio:auto}
+.pgal img{margin:0!important}
