@@ -53,6 +53,7 @@
         return `<div class="dd"><button type="button" class="ddBtn" aria-expanded="false" aria-controls="dd${i}">${esc(n.label)}<span aria-hidden="true" class="caret"></span></button>` +
           `<ul class="ddList" id="dd${i}"><li><a href="${esc(articlesIndexUrl(built))}">${esc(L(site, 'all_articles', '全部文章'))} →</a></li>${list.map(p => `<li><a href="${esc(postUrl(p.slug, built))}">${esc(p.title)}</a></li>`).join('')}</ul></div>`;
       }
+      if (t === 'works_page') return `<a href="${esc(built ? '/works/' : (base || '') + 'article.html?page=works')}">${esc(n.label)}</a>`;
       return `<a href="${esc(base + '#' + t)}">${esc(n.label)}</a>`;
     }).join('');
   }

@@ -47,6 +47,7 @@ collections:
                   - { label: 首頁開頭, value: home }
                   - { label: 服務與價格, value: services }
                   - { label: 精選作品, value: works }
+                  - { label: 作品集頁面（/works/，含專案作品）, value: works_page }
                   - { label: 合作流程, value: process }
                   - { label: 關於我們, value: about }
                   - { label: 常見問題, value: qa }

@@ -30,12 +30,12 @@
       "target": "articles"
     },
     {
-      "label": "專案洽詢",
-      "target": "inquiry"
+      "label": "精選作品",
+      "target": "works_page"
     },
     {
-      "label": "聯絡",
-      "target": "contact"
+      "label": "專案洽詢",
+      "target": "inquiry"
     }
   ],
   "footer_left": "© 2014–2026 SANSÉ 山色設計事務所",
