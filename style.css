@@ -376,3 +376,5 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .pphoto{margin:0}
 .pphoto img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:2px;background:rgba(40,43,38,.2)}
 @media(max-width:700px){.person.hasPhoto{grid-template-columns:1fr}.pphoto{order:-1;width:min(200px,60%)}}
+.pphoto img{height:auto}
+.person.hasPhoto{grid-template-columns:minmax(0,1fr) clamp(140px,15vw,190px);gap:clamp(20px,3vw,36px)}
