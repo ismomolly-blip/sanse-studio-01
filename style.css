@@ -357,3 +357,7 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .pgal img{width:100%;height:auto;display:block}
 .pmoreh{margin-top:56px}
 .pgal{width:min(1080px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}
+.pcards{padding-left:0!important}
+.pcards li{margin:0!important;padding:0!important;list-style:none}
+.pcards li::before{content:none!important}
+.pcards .pimg img{height:100%!important;max-height:none!important;margin:0!important;aspect-ratio:auto}
