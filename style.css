@@ -370,3 +370,4 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 @media(max-width:700px){.wlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.wlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pgh{font-size:16px;font-weight:500;letter-spacing:.08em;color:var(--soft);margin:26px 0 0}
+.pcards .pc{white-space:nowrap;flex-shrink:0}
