@@ -236,8 +236,8 @@
       aCover: '',
       aBody: (w.desc ? `<p class="lead">${esc(w.desc)}</p>` : '') +
         `<p class="wmeta">${esc(site.brand_sub || site.brand_name || '')}・${esc(w.category || w.title)}・共 ${w.imgs.length} 張作品圖</p>` +
-        md(w.body, built) +
         `<div class="wgal">${w.imgs.map(pic).join('')}</div>` +
+        md(w.body, built) +
         (svcPg ? `<p class="slink"><a href="${esc(pageUrl(svcPg.slug, built))}">${esc(svcPg.title)}：服務內容、費用與流程 →</a></p>` : `<p class="slink"><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目與價格'))} →</a></p>`),
       aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
       aMoreTitle: esc(L(site, 'more_reading', '延伸閱讀')),
