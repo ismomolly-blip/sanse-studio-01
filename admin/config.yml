@@ -247,6 +247,8 @@ collections:
               - { name: name, label: 名字, widget: string }
               - { name: bio, label: 介紹（空一行＝新段落）, widget: text }
               - { name: tags, label: 專長標籤, widget: list, required: false }
+              - { name: photo, label: 照片（選填，顯示在介紹右側，建議直式 4:5）, widget: image, required: false }
+              - { name: photo_alt, label: 照片說明（給 Google 與視障讀者）, widget: string, required: false }
 
       - name: faq
         label: 常見問題

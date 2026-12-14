@@ -202,7 +202,9 @@
       procTitle: esc(L(site, 'process_title', '合作流程')),
       steps: (proc.steps || []).map(s => `<li><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`).join(''),
       aboutTitle: esc(about.title), aboutLead: esc(about.lead), aboutText: paras(about.text),
-      team: (about.members || []).map(m => `<div class="person"><div class="role">${esc(m.role)}</div><h3>${esc(m.name)}</h3><div class="bio">${paras(m.bio)}</div>${(m.tags || []).length ? `<p class="tl">${esc(about.tags_label || '專長')}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`).join(''),
+      team: (about.members || []).map(m => { const ph = safeImg(m.photo); const cdn = !!d.__cdn;
+        return `<div class="person${ph ? ' hasPhoto' : ''}"><div class="ptext"><div class="role">${esc(m.role)}</div><h3>${esc(m.name)}</h3><div class="bio">${paras(m.bio)}</div>${(m.tags || []).length ? `<p class="tl">${esc(about.tags_label || '專長')}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>` +
+          (ph ? `<figure class="pphoto"><img src="${esc(img(ph, 600, cdn))}"${cdn ? ` srcset="${esc(srcset(ph, cdn, [300, 450, 600]))}" sizes="(max-width:700px) 200px, 240px"` : ''} alt="${esc(m.photo_alt || m.name)}" width="600" height="750" loading="lazy" decoding="async"></figure>` : '') + `</div>`; }).join(''),
       faqTitle: esc(L(site, 'faq_title', '常見問題')), faqIntro: esc(faq.intro),
       faq: (faq.items || []).map(q => `<details><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join(''),
       ctTitle: esc(ct.title), ctEn: esc(ct.title_en), ctLead: esc(ct.lead), ctText: esc(ct.text), ctHours: esc(ct.hours),
