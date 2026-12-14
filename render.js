@@ -61,7 +61,8 @@
     return ((d.works || {}).items || []).map((w, i) => ({
       title: w.title || '', desc: w.desc || '', category: w.category || '',
       slug: /^[a-z0-9-]+$/.test(w.slug || '') ? w.slug : 'work-' + (i + 1),
-      service_page: w.service_page || '', seo_description: w.seo_description || '', related_posts: Array.isArray(w.related_posts) ? w.related_posts : [], body: w.body || '',
+      service_page: w.service_page || '', seo_description: w.seo_description || '', seo_title: w.seo_title || '', hide_home: !!w.hide_home,
+      alts: (w.images || []).map((g, n) => String((g && typeof g === 'object' && g.alt) || (Array.isArray(w.alts) && w.alts[n]) || '').trim()), related_posts: Array.isArray(w.related_posts) ? w.related_posts : [], body: w.body || '',
       imgs: (w.images || []).map(g => safeImg(typeof g === 'string' ? g : g && g.image)).filter(Boolean)
     }));
   }
@@ -84,7 +85,7 @@
 
   const workUrl = (slug, built) => built ? `/works/${slug}/` : `article.html?page=work&p=${encodeURIComponent(slug)}`;
   const worksIndexUrl = built => built ? '/works/' : 'article.html?page=works';
-  const workAlt = (w, n, site) => `${w.title}作品${w.imgs.length > 1 ? ' ' + (n + 1) : ''}${w.desc ? '：' + w.desc : ''}｜${site.brand_sub || site.brand_name || ''}`;
+  const workAlt = (w, n, site) => (w.alts && w.alts[n]) || `${w.title}作品${w.imgs.length > 1 ? ' ' + (n + 1) : ''}${w.desc ? '：' + w.desc : ''}｜${site.brand_sub || site.brand_name || ''}`;
 
   function card(site, f, built, pgs) {
     return `<h3>${esc(f.name)}</h3>` +
@@ -133,8 +134,11 @@
       price: items[0] ? card(site, items[0], !!d.__built, pages(d)) : '',
       svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p></button>`).join(''),
       svcFoot: esc(svc.footnote),
+      svcLinks: (svc.links || []).filter(l => l && l.label && /^(\/|#)/.test(l.url || '')).map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(''),
+      fBudgetHint: esc(ct.budget_hint),
       worksTitle: esc(L(site, 'works_title', '精選作品')), worksIntro: esc(wk.intro),
       grid: W.map((w, wi) => {
+        if (w.hide_home) return '';
         const alt = n => esc(workAlt(w, n, site));
         const cdn = !!d.__cdn;
         const at = (u, n) => { const ss = srcset(u, cdn); return n
@@ -201,7 +205,7 @@
     return {
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目'))}</a><span aria-hidden="true">／</span><span>${esc(pg.title)}</span>`,
-      aKicker: esc(pg.kicker || ''), aTitle: esc(pg.title), aDate: '',
+      aKicker: esc(pg.kicker || ''), aTitle: esc(pg.h1 || pg.title), aDate: '',
       // 服務專頁作品圖：依螢幕寬度載入合適尺寸；第一張優先載入（通常是最大內容 LCP）
       aCover: pics.length ? `<div class="sgal">${pics.map(([u, t], i) => { const cdn = built && !!d.__cdn; const ss = srcset(u, cdn, [320, 480, 800]);
         return `<img src="${esc(built ? img(u, 800, cdn) : u)}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:520px) 50vw, (max-width:760px) 33vw, 250px"` : ''} alt="${esc(t)}" width="800" height="800" loading="${i < 3 ? 'eager' : 'lazy'}"${i ? '' : ' fetchpriority="high"'} decoding="async">`; }).join('')}</div>` : '',

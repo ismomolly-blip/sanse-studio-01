@@ -269,5 +269,47 @@
       "desc": "協助辦理商標申請與預查"
     }
   ],
-  "footnote": "以上項目依需求報價，洽談確認內容後提供正式報價單。"
+  "footnote": "以上項目依需求報價，洽談確認內容後提供正式報價單。",
+  "links": [
+    {
+      "label": "LOGO 設計",
+      "url": "/logo-design/"
+    },
+    {
+      "label": "品牌識別",
+      "url": "/brand-identity/"
+    },
+    {
+      "label": "名片設計",
+      "url": "/business-card-design/"
+    },
+    {
+      "label": "品牌改造",
+      "url": "/brand-redesign/"
+    },
+    {
+      "label": "診所",
+      "url": "/clinic-branding/"
+    },
+    {
+      "label": "建築與室內設計",
+      "url": "/architecture-interior-branding/"
+    },
+    {
+      "label": "飯店與民宿",
+      "url": "/hotel-bnb-branding/"
+    },
+    {
+      "label": "咖啡與甜點",
+      "url": "/cafe-dessert-branding/"
+    },
+    {
+      "label": "髮廊與美業",
+      "url": "/salon-beauty-branding/"
+    },
+    {
+      "label": "珠寶與香氛",
+      "url": "/jewelry-fragrance-branding/"
+    }
+  ]
 }

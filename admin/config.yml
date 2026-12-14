@@ -104,12 +104,15 @@ collections:
               - { name: service_page, label: 對應服務專頁代稱（例：logo-design，留空則連到首頁服務區）, widget: string, required: false }
               - { name: related_posts, label: 相關文章（填文章網址代稱）, widget: list, required: false }
               - { name: body, label: 作品頁說明（選填：設計理念、委託背景、使用場合等，請依真實案例撰寫）, widget: markdown, required: false, buttons: [bold, link, heading-two, bulleted-list], editor_components: [] }
+              - { name: seo_title, label: 作品頁 Google 搜尋標題（選填，含「SANSÉ」就照填，否則自動加品牌名）, widget: string, required: false }
               - { name: seo_description, label: 作品頁 Google 搜尋說明（選填，留空自動產生）, widget: text, required: false }
+              - { name: hide_home, label: 不顯示在首頁精選作品（仍有自己的作品頁與作品集連結）, widget: boolean, default: false, required: false }
               - name: images
                 label: 圖片（可多張，會自動輪播；第一張是封面，建議 4:3、寬 1600px；上傳前請用英文描述檔名，例：logo-design-cafe-01.jpg）
                 widget: list
                 required: false
                 field: { name: image, label: 圖片, widget: image }
+              - { name: alts, label: 圖片替代文字（選填；依圖片順序一張一行，描述畫面內容，給視障讀者與 Google 圖片搜尋）, widget: list, required: false }
 
       - name: home
         label: 首頁開頭
@@ -205,6 +208,14 @@ collections:
                       - { name: highlight, label: 加底色強調, widget: boolean, default: false, required: false }
                   - { name: note, label: 流程下方備註, widget: string, required: false }
           - { name: footnote, label: 底部說明, widget: string, required: false }
+          - name: links
+            label: 服務區下方「依需求看設計服務」連結（服務與產業頁入口）
+            widget: list
+            required: false
+            summary: "{{fields.label}}（{{fields.url}}）"
+            fields:
+              - { name: label, label: 連結文字, widget: string }
+              - { name: url, label: 網址（站內路徑，例：/clinic-branding/）, widget: string }
 
       - name: process
         label: 合作流程
@@ -264,6 +275,7 @@ collections:
           - { name: form_title, label: 表單標題, widget: string }
           - { name: form_title_en, label: 表單英文副標, widget: string, required: false }
           - { name: budgets, label: 預算選項, widget: list, required: false }
+          - { name: budget_hint, label: 預算選項下方提示（選填）, widget: text, required: false }
           - { name: industries, label: 產業別選項（表單選填）, widget: list, required: false }
           - { name: directions, label: 諮詢方向選項（表單選填）, widget: list, required: false }
           - { name: call_times, label: 方便聯絡時間選項（選電話回覆時出現）, widget: list, required: false }
@@ -298,7 +310,8 @@ collections:
       - { name: nav_label, label: 頁尾連結文字, widget: string, required: false }
       - { name: order, label: 排序（數字小的在前）, widget: number, value_type: int, required: false }
       - { name: draft, label: 草稿（勾選後不發布）, widget: boolean, default: false, required: false }
-      - { name: seo_title, label: Google 搜尋標題（請以「SANSÉ 山色設計事務所｜」開頭，否則系統自動補上）, widget: string }
+      - { name: seo_title, label: Google 搜尋標題（含「SANSÉ」就照填；沒有品牌名會自動在前面補上）, widget: string }
+      - { name: h1, label: 頁面 H1（選填；留空用「頁面大標題」）, widget: string, required: false }
       - { name: description, label: Google 搜尋說明（建議 80–120 字）, widget: text }
       - { name: kicker, label: 標題上方英文小字, widget: string, required: false }
       - { name: kind, label: 頁面類型, widget: select, options: [{ label: 服務, value: service }, { label: 產業（例：咖啡店・甜點店）, value: industry }], default: service, required: false }
@@ -342,6 +355,7 @@ collections:
       - { name: title, label: 文章標題（也是 Google 搜尋標題）, widget: string }
       - { name: slug, label: 網址代稱（英文小寫與連字號，例：logo-design-cost；建立後請勿更改）, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '只能使用英文小寫、數字與連字號'] }
       - { name: date, label: 發布日期, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { name: seo_title, label: Google 搜尋標題（選填；留空用文章標題，含「SANSÉ」就照填）, widget: string, required: false }
       - { name: description, label: 搜尋摘要（Google 搜尋結果下方的說明，建議 80–120 字）, widget: text }
       - { name: cover, label: 封面圖（選填，也會用在分享預覽）, widget: image, required: false }
       - { name: draft, label: 草稿（勾選後不會出現在網站上）, widget: boolean, default: false, required: false }

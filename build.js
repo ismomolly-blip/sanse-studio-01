@@ -46,6 +46,8 @@ const siteName = site.brand_sub || site.brand_name || '';
 // Google 搜尋結果的主標：品牌名稱一律放最前面
 const brand = site.seo_brand || [site.brand_name, site.brand_sub].filter(Boolean).join(' ');
 const T = s => (s ? `${brand}｜${s}` : brand);
+// 後台填的完整搜尋標題：已含品牌名（SANSÉ）就照填，否則自動在前面加品牌
+const TT = (custom, fallback) => { const c = String(custom || '').trim(); return c ? (/SANSÉ/.test(c) ? c : T(c)) : T(fallback); };
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 let privacy = {};
 try { privacy = JSON.parse(read('content/privacy.json')); } catch (e) {}
@@ -161,7 +163,7 @@ for (const p of fullPosts.filter(p => !p.draft)) {
   let html = fill(tpl, sec);
   if (!sec.aCover) html = html.replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '');
   html = html.replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
-  const title = T(p.title);
+  const title = TT(p.seo_title, p.title);
   const desc = p.description || '';
   const url = base ? `${base}/articles/${p.slug}/` : '';
   const image = abs(R.safeImg(p.cover)) || shareImg;
@@ -196,7 +198,7 @@ for (const pg of fullPages.filter(p => !p.draft)) {
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   if (!sec.aCover) html = html.replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '');
   else html = html.replace('<figure class="acover" id="aCover">', '<figure class="acover sgalw" id="aCover">');
-  const title = pg.seo_title && pg.seo_title.startsWith(brand) ? pg.seo_title : T(pg.title);
+  const title = TT(pg.seo_title && pg.seo_title.startsWith(brand + '｜') ? pg.seo_title.slice(brand.length + 1) : pg.seo_title, pg.title);
   const desc = pg.description || '';
   const url = base ? `${base}/${pg.slug}/` : '';
   const svc = ((data.services || {}).items || []).find(s => s.name === pg.service) || {};
@@ -252,7 +254,7 @@ for (const w of liveWorks) {
     .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   const name = w.title + (/作品/.test(w.title) ? '' : '作品');
-  const title = T(name);
+  const title = TT(w.seo_title, name);
   const desc = w.seo_description || `${siteName}的${w.title}作品${w.desc ? '：' + w.desc : ''}，共 ${w.imgs.length} 張。台北設計工作室，提供原創、客製化的${w.title.replace(/設計$/, '')}設計。`;
   const url = base ? `${base}/works/${w.slug}/` : '';
   const ld = [{
@@ -272,7 +274,7 @@ for (const w of liveWorks) {
     .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
     .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
   const title = T('作品集｜LOGO、名片、海報與書籍設計作品');
-  const desc = `${siteName}作品集：${liveWorks.map(w => w.title).join('、')}。台北設計工作室，每件作品皆為原創客製設計。`;
+  const desc = `${siteName}作品集：${liveWorks.filter(w => !w.hide_home).map(w => w.title).join('、')}。台北設計工作室，每件作品皆為原創客製設計。`;
   const url = base ? base + '/works/' : '';
   const ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: '作品集', description: desc, url: url || undefined, inLanguage: 'zh-Hant-TW',

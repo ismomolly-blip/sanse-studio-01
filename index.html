@@ -58,7 +58,7 @@
       <p id="svcIntro" style="margin-top:12px;color:var(--soft)"></p>
       <div class="price" id="price" aria-live="polite" style="margin-top:24px"></div>
     </div>
-    <div id="svclist"><h3><span id="svcListTitle"></span><span id="svcListHint" style="font-size:14px;color:var(--soft);font-weight:400;letter-spacing:0;margin-left:10px"></span></h3><div class="list" id="svcItems"></div><p id="svcFoot" style="font-size:14px;color:var(--soft);margin-top:12px"></p></div>
+    <div id="svclist"><h3><span id="svcListTitle"></span><span id="svcListHint" style="font-size:14px;color:var(--soft);font-weight:400;letter-spacing:0;margin-left:10px"></span></h3><div class="list" id="svcItems"></div><p id="svcFoot" style="font-size:14px;color:var(--soft);margin-top:12px"></p><nav class="svcLinks" id="svcLinks" aria-label="依需求看設計服務"></nav></div>
   </div>
 </section>
 
@@ -110,9 +110,9 @@
       </div>
       <label class="fld"><span>設計需求 <em>*</em></span><select id="fService" name="service" required></select></label>
       <label class="fld"><span>產業別（選填）</span><select id="fIndustry" name="industry"></select></label>
-      <fieldset class="fld"><legend>預計專案預算（選填）</legend><div class="radios" id="fBudget"></div></fieldset>
+      <fieldset class="fld"><legend>預計專案預算（選填）</legend><div class="radios" id="fBudget"></div><p class="fhint" id="fBudgetHint"></p></fieldset>
       <fieldset class="fld"><legend>諮詢方向（選填）</legend><div class="radios" id="fDirection"></div></fieldset>
-      <label class="fld"><span>需求說明與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請簡單介紹您的品牌及設計需求..." required></textarea></label>
+      <label class="fld"><span>需求說明與預計完成時間 <em>*</em></span><textarea id="fMsg" name="message" rows="5" placeholder="請說明開業或改版日期、最早交檔日、需要的品項與已有的素材。" required></textarea></label>
       <div class="captcha" id="fCaptcha"></div>
       <div class="send"><button class="btn solid" type="submit" id="fSend">送出洽詢</button><p id="fStatus" role="status" aria-live="polite"></p></div>
       <p class="fPriv" id="fPriv"></p>
@@ -147,6 +147,8 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   const built=document.documentElement.hasAttribute('data-built'),cdn=document.documentElement.hasAttribute('data-cdn');d.__cdn=cdn; // 預覽網址沒有圖片縮圖功能，data-cdn 由 build.js 決定
   const site=d.site;
   const track=(n,p)=>{if(window.sanseTrack)sanseTrack(n,p)}; // 流量追蹤：analytics.js
+  // 洽詢來源：依「站內上一頁」分類（作品／文章／服務與產業頁／首頁或直接進站），只是上一頁，不代表第一次來源
+  const origin=(()=>{try{const u=new URL(document.referrer);if(u.origin!==location.origin)return'home_or_direct';const p=u.pathname;return p.startsWith('/works/')?'portfolio':p.startsWith('/articles/')?'article':(p!=='/'&&/^\/[a-z0-9-]+\/$/.test(p))?'service':'home_or_direct'}catch(e){return'home_or_direct'}})();
   // 發布版已經把內容寫進網頁，這裡只在本機或預覽時補上內容
   if(!document.documentElement.hasAttribute('data-built')){
     const s=R.sections(d);
@@ -251,6 +253,8 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   const loadTs=()=>tsLoad||(tsLoad=new Promise(res=>{window.__tsReady=()=>{try{tsId=turnstile.render('#fCaptcha',{sitekey:TS_KEY,language:'zh-tw',theme:'light',size:'flexible',action:'inquiry'})}catch(e){}res()};const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';s.async=true;s.onerror=()=>res();document.head.appendChild(s)}));
   if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadTs()}},{rootMargin:'600px'});io.observe(form)}else loadTs();
   form.addEventListener('focusin',loadTs,{once:true});
+  // 表單真的出現在畫面上才記一次（看見表單不等於詢價，只有送出成功的 generate_lead 才算）
+  if('IntersectionObserver'in window){const vo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){vo.disconnect();track('inquiry_view',{inquiry_origin:origin})}},{threshold:.3});vo.observe(form)}
   const tsToken=()=>{try{return tsId!==null?turnstile.getResponse(tsId)||'':''}catch(e){return''}};
   const tsReset=()=>{try{if(tsId!==null)turnstile.reset(tsId)}catch(e){}};
   form.addEventListener('submit',async e=>{
@@ -267,7 +271,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
       const body=new URLSearchParams(new FormData(form));body.set('elapsed',String(Date.now()-t0));
       const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
       if(!r.ok){const j=await r.json().catch(()=>({}));const er=new Error(r.status);er.code=j.error;throw er}
-      const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇',contact_method:fd.get('contact_method')||'',industry:fd.get('industry')||'未選擇'});form.reset();showWay();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
+      const fd=new FormData(form);track('generate_lead',{form_name:'inquiry',inquiry_origin:origin,service_name:fd.get('service')||'未選擇',budget:fd.get('budget')||'未選擇',contact_method:fd.get('contact_method')||'',industry:fd.get('industry')||'未選擇'});form.reset();showWay();stat.className='ok';stat.textContent=ct.form_success||'已收到您的洽詢。';
     }catch(err){
       stat.className='err';
       stat.textContent=err.code==='captcha'?'真人驗證沒有通過或已逾時，請重新完成驗證後再送出。':err.code==='rate'?'送出次數太頻繁，請稍候幾分鐘再試，或改用 LINE '+(ct.line||'')+' 與我們聯繫。':'目前無法送出，請改用 LINE '+(ct.line||'')+' 或 Email '+(ct.email||'')+' 與我們聯繫。';

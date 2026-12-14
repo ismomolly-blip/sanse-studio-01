@@ -327,3 +327,11 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 .lbLink{color:inherit;text-decoration:underline;text-underline-offset:4px;margin-left:auto}
 @media(max-width:520px){.wlist{grid-template-columns:1fr}}
 .body .wlist,.body .alist{padding-left:0}.body .wlist li,.body .alist li{margin-bottom:0}
+
+/* 首頁服務區：依需求看設計服務（服務與產業頁入口） */
+.svcLinks{display:flex;flex-wrap:wrap;gap:4px 22px;margin:18px 0 4px;font-size:15px}
+.svcLinks a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(40,43,38,.35)}
+.svcLinks a:hover{text-decoration-color:currentColor}
+.svcLinks:empty{display:none}
+.fhint{font-size:14px;line-height:1.8;color:var(--soft);margin-top:10px}
+.fhint:empty{display:none}
