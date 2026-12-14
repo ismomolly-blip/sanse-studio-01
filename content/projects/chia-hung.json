@@ -1,0 +1,26 @@
+{
+  "title": "鎵鋐企業",
+  "slug": "chia-hung",
+  "work": "logo-design",
+  "order": 2,
+  "client": "鎵鋐企業 CHIA-HUNG",
+  "scope": "LOGO 設計",
+  "industry": "企業識別",
+  "date": "",
+  "service_page": "logo-design",
+  "industry_page": "",
+  "seo_title": "",
+  "seo_description": "鎵鋐企業 LOGO 設計：把「鎵鋐」二字拆解成幾何線條，發展出八角、圓形與方框三種標誌方向，搭配銀色壓印與金色線條呈現。",
+  "story": "【待補】請填寫品牌背景：成立時間與地點、主要商品或服務、想傳達給客人的感覺。（這段是預覽用的提示文字，正式發布前請改成真實內容或刪除。）",
+  "concept": "三個方向都從「鎵鋐」兩個字出發，把筆畫重新拆解成幾何線條，再搭配 CHIA-HUNG 英文。\n\n- **八角框版本**：字形收進八角外框，加上小花點綴，以銀色壓印呈現在拉絲金屬質感上。\n- **圓形版本**：筆畫沿著圓形排列，帶有篆刻印章的味道，下方橫排中文與英文。\n- **方框幾何版本**：以金色細線構成方框與菱形紋路，在深色紙面上更顯穩重。\n\n同一組字，透過不同外框與線條密度，呈現從典雅到現代的不同語氣。",
+  "images": [
+    "images/uploads/logo-design-03.jpg",
+    "images/uploads/logo-design-05.jpg",
+    "images/uploads/logo-design-06.jpg"
+  ],
+  "alts": [
+    "深色拉絲材質上的鎵鋐企業八角形線條徽章",
+    "白色紙面上的鎵鋐企業圓形篆刻風標誌",
+    "深色底上的鎵鋐企業金色方框幾何線條標誌"
+  ]
+}

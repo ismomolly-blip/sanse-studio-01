@@ -16,7 +16,7 @@ const esc = R.esc;
 // ---------- 讀取內容 ----------
 const data = {};
 for (const n of R.NAMES) {
-  if (n === 'posts') continue;
+  if (n === 'posts' || n === 'projects') continue;
   try { data[n] = JSON.parse(read(`content/${n}.json`)); } catch (e) { data[n] = {}; }
 }
 const postDir = path.join(ROOT, 'content/posts');
@@ -32,6 +32,12 @@ const fullPages = (fs.existsSync(pageDir) ? fs.readdirSync(pageDir) : [])
   .map(f => { try { return JSON.parse(fs.readFileSync(path.join(pageDir, f), 'utf8')); } catch (e) { console.warn('服務專頁格式錯誤：', f); return null; } })
   .filter(p => p && p.title && /^[a-z0-9-]+$/.test(p.slug || '') && !['articles', 'privacy', 'admin', 'images', 'content'].includes(p.slug));
 data.pages = fullPages.map(({ slug, title, nav_label, service, order, draft, kind }) => ({ slug, title, nav_label, service, order, draft, kind }));
+// 專案作品（content/projects/*.json，後台「專案作品」）
+const projDir = path.join(ROOT, 'content/projects');
+data.projects = (fs.existsSync(projDir) ? fs.readdirSync(projDir) : [])
+  .filter(f => f.endsWith('.json'))
+  .map(f => { try { return JSON.parse(fs.readFileSync(path.join(projDir, f), 'utf8')); } catch (e) { console.warn('專案作品格式錯誤：', f); return null; } })
+  .filter(Boolean);
 const livePages = R.pages(data);
 const livePosts = R.posts(data);
 const site = data.site, ct = data.contact;
@@ -286,6 +292,28 @@ for (const w of liveWorks) {
   fs.writeFileSync(path.join(OUT, 'works', 'index.html'), html);
 }
 
+// ---------- 專案作品頁（/works/類別/專案/） ----------
+const liveProjects = R.projects(data).filter(p => works.some(w => w.slug === p.work));
+for (const p of liveProjects) {
+  const sec = R.projectPage(data, p);
+  let html = fill(tpl, sec)
+    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
+    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
+    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
+  const wt = (works.find(w => w.slug === p.work) || {}).title || '作品';
+  const title = TT(p.seo_title || `${p.title}｜${wt}作品｜山色設計事務所 SANSÉ`, p.title);
+  const desc = p.seo_description || `${p.title}${p.scope ? '：' + p.scope : ''}。${siteName}${wt}作品${p.industry ? '，' + p.industry : ''}，原創客製設計。`;
+  const url = base ? `${base}/works/${p.work}/${p.slug}/` : '';
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, headline: p.title, description: desc, url: url || undefined,
+    inLanguage: 'zh-Hant-TW', creator: orgRef, about: p.industry || undefined, genre: wt, dateCreated: /^\d{4}/.test(p.date || '') ? String(p.date).slice(0, 10) : undefined,
+    image: p.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: p.alts[n] || p.title, creator: { '@type': 'Organization', '@id': orgId, name: brand }, creditText: brand, copyrightNotice: `© ${brand}` }))
+  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品集'), base ? base + '/works/' : ''], [wt, base ? `${base}/works/${p.work}/` : ''], [p.title, url]])];
+  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: abs(p.imgs[0]), type: 'article', ld }));
+  fs.mkdirSync(path.join(OUT, 'works', p.work, p.slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'works', p.work, p.slug, 'index.html'), html);
+}
+
 // ---------- 隱私權政策頁 ----------
 {
   const sec = R.privacyPage(data, privacy);
@@ -320,6 +348,7 @@ if (fs.existsSync(path.join(ROOT, '_redirects'))) {
 }
 fs.writeFileSync(path.join(OUT, 'content/posts.json'), JSON.stringify(data.posts, null, 2));
 fs.writeFileSync(path.join(OUT, 'content/pages.json'), JSON.stringify(data.pages, null, 2));
+fs.writeFileSync(path.join(OUT, 'content/projects.json'), JSON.stringify(data.projects.filter(p => !p.draft), null, 2));
 
 // 404 頁面
 fs.writeFileSync(path.join(OUT, '404.html'), `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>找不到頁面｜${esc(siteName)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F3F0EA;color:#282B26;font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px}h1{font-weight:400;font-size:28px;letter-spacing:.08em;margin:0 0 8px}p{color:#5e5f57;margin:0 0 24px}a{display:inline-block;padding:12px 26px;border:1px solid #282B26;color:#282B26;text-decoration:none;letter-spacing:.12em}a:hover{background:#282B26;color:#fff}</style></head><body><main><h1>找不到這個頁面</h1><p>頁面可能已移除或網址有誤。</p><a href="/">回到首頁</a></main></body></html>`);
@@ -332,7 +361,8 @@ if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
   const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('') +
     `<url><loc>${esc(base)}/works/</loc><lastmod>${today}</lastmod></url><url><loc>${esc(base)}/articles/</loc><lastmod>${today}</lastmod></url>` +
-    liveWorks.map(w => `<url><loc>${esc(`${base}/works/${w.slug}/`)}</loc><lastmod>${today}</lastmod>${w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('');
+    liveWorks.map(w => `<url><loc>${esc(`${base}/works/${w.slug}/`)}</loc><lastmod>${today}</lastmod>${w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('') +
+    liveProjects.map(p => `<url><loc>${esc(`${base}/works/${p.work}/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}${p.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('');
   const arts = svcs + `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod>${imgs}</url>${arts}</urlset>\n`);

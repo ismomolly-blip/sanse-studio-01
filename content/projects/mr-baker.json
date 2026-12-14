@@ -1,0 +1,23 @@
+{
+  "title": "Mr.Baker",
+  "slug": "mr-baker",
+  "work": "logo-design",
+  "order": 3,
+  "client": "Mr.Baker",
+  "scope": "LOGO 設計",
+  "industry": "餐飲類－烘焙品牌",
+  "date": "",
+  "service_page": "logo-design",
+  "industry_page": "cafe-dessert-branding",
+  "seo_title": "Mr.Baker 烘焙 LOGO 作品解析｜山色設計事務所 SANSÉ",
+  "seo_description": "從淺木紋上的深色字標，看麵包刻紋、字形比例與留白如何共同提示烘焙品類。",
+  "story": "",
+  "concept_title": "作品解析",
+  "concept": "**英文字旁的一個麵包**　細長的字母沿著同一條基線排列。右端的麵包略微傾斜，表面幾道斜線讓人聯想到麵包出爐後裂開的切口。即使先看到圖形，也有線索可以辨認品類。\n\n**木紋上的對比**　深棕色字形落在淺木色上，字母之間仍看得見木紋。細直線與麵包的圓弧形成對比。這裡描述的是作品圖的視覺呈現，實際字型與品牌標準色未列出。\n\n**若延伸到封口貼**　概念應用：先按貼紙大小列印，再看麵包上的斜線有沒有黏在一起。若圖形太小，可以比較加寬刻紋間距與放大整組字標的效果。",
+  "images": [
+    "images/uploads/mr.jpg"
+  ],
+  "alts": [
+    "Mr.Baker 英文字標與麵包圖形在淺木紋上的呈現"
+  ]
+}

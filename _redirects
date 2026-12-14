@@ -37,3 +37,7 @@ https://www.sanse-studio.com/*  https://sanse-studio.com/:splat  301!
 /images/uploads/other-02.jpg  /images/uploads/print-design-02.jpg  301
 /images/uploads/poster-01.jpg  /images/uploads/poster-design-01.jpg  301
 /images/uploads/poster-02.jpg  /images/uploads/poster-design-02.jpg  301
+
+# 作品解析頁搬到專案作品網址（2026-12）
+/works/mr-baker/  /works/logo-design/mr-baker/  301
+/works/mr-baker  /works/logo-design/mr-baker/  301

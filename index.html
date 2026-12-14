@@ -221,7 +221,7 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   // 作品：點擊放大，可左右切換
   const lb=$('lb'),lbImg=$('lbImg');
   let cur=null,ci=0,last=null;
-  const paint=()=>{const w=W[cur];lbImg.src=R.img(w.imgs[ci],1600,cdn);lbImg.alt=w.title+'（第 '+(ci+1)+' 張）';$('lbCap').textContent=w.title;$('lbLink').href=R.workUrl(w.slug,built);$('lbNum').textContent=(ci+1)+' / '+w.imgs.length;
+  const paint=()=>{const w=W[cur];lbImg.src=R.img(w.imgs[ci],1600,cdn);lbImg.alt=w.title+'（第 '+(ci+1)+' 張）';$('lbCap').textContent=w.title;const pj=R.projectOf(d,w.imgs[ci]);$('lbLink').href=pj?R.projectUrl(pj,built):R.workUrl(w.slug,built);$('lbLink').textContent=pj?'查看「'+pj.title+'」作品頁 →':'查看作品頁 →';$('lbNum').textContent=(ci+1)+' / '+w.imgs.length;
     const one=w.imgs.length<2;$('lbPrev').hidden=one;$('lbNext').hidden=one;
     [1,-1].forEach(k=>{const p=new Image();p.src=R.img(w.imgs[(ci+k+w.imgs.length)%w.imgs.length],1600,cdn)})};
   const open=(wi,i)=>{cur=wi;ci=i;last=document.activeElement;paint();track('view_work',{work_title:W[wi].title,work_category:W[wi].category,image_count:W[wi].imgs.length});lb.hidden=false;lbOpen=true;document.documentElement.style.overflow='hidden';$('lbClose').focus()};

@@ -339,6 +339,40 @@ collections:
       - { name: cta_title, label: 頁尾洽詢區標題, widget: string, required: false }
       - { name: cta_text, label: 頁尾洽詢區說明, widget: text, required: false }
 
+  - name: projects
+    label: 專案作品
+    label_singular: 專案作品
+    folder: content/projects
+    extension: json
+    format: json
+    create: true
+    slug: "{{fields.slug}}"
+    summary: "{{fields.title}}（/works/{{fields.work}}/{{fields.slug}}/）"
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: 品牌／專案名稱（作品頁大標題）, widget: string }
+      - { name: slug, label: 網址代稱（英文小寫與 -，例：yufu；上線後請勿再改）, widget: string, pattern: ['^[a-z0-9-]+$', '只能用英文小寫、數字與 -'] }
+      - { name: work, label: 所屬作品類別代稱（例：logo-design、business-card-design；網址會是 /works/類別/代稱/）, widget: string, default: logo-design }
+      - { name: order, label: 排序（數字小的在前）, widget: number, value_type: int, required: false }
+      - { name: draft, label: 草稿（勾選後不發布）, widget: boolean, default: false, required: false }
+      - { name: client, label: 品牌名稱（專案內容欄，可含英文名）, widget: string, required: false }
+      - { name: scope, label: 設計項目（例：LOGO 設計、名片設計）, widget: string, required: false }
+      - { name: industry, label: 產業（例：餐飲類－麵食品牌）, widget: string, required: false }
+      - { name: date, label: 完成年月（選填，例：2025-06）, widget: string, required: false }
+      - { name: story, label: 品牌由來（請依真實資料填寫，留空不顯示）, widget: markdown, required: false, buttons: [bold, link, bulleted-list], editor_components: [] }
+      - { name: concept_title, label: 設計說明小標（留空為「設計理念」）, widget: string, required: false }
+      - { name: concept, label: 設計理念／作品說明, widget: markdown, required: false, buttons: [bold, link, bulleted-list], editor_components: [] }
+      - name: images
+        label: 作品圖（第一張是卡片封面；首頁燈箱看到這些圖時，按鈕會連到這個作品頁）
+        widget: list
+        field: { name: image, label: 圖片, widget: image }
+      - { name: alts, label: 圖片替代文字（依圖片順序一張一行，描述畫面內容）, widget: list, required: false }
+      - { name: service_page, label: 對應服務專頁代稱（例：logo-design）, widget: string, required: false }
+      - { name: industry_page, label: 對應產業專頁代稱（例：cafe-dessert-branding）, widget: string, required: false }
+      - { name: seo_title, label: Google 搜尋標題（選填）, widget: string, required: false }
+      - { name: seo_description, label: Google 搜尋說明（選填，留空自動產生）, widget: text, required: false }
+
   - name: posts
     label: 文章專欄
     label_singular: 文章

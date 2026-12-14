@@ -60,11 +60,12 @@ if(!document.documentElement.hasAttribute('data-built')){
   const get=n=>fetch('content/'+n+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
   const pg=new URLSearchParams(location.search).get('page');
   if(pg==='articles'){Promise.all(['site','posts','pages'].map(get)).then(([site,posts,pages])=>{const s=R.articlesIndex({site,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'});for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}const c=$('aCover');if(c)c.remove();const t=document.querySelector('.adate');if(t)t.remove();document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+(site.labels&&site.labels.articles_label||'文章專欄')})}else
-  if(pg==='work'||pg==='works'){
-    Promise.all(['site','works','posts','pages'].map(get)).then(([site,works,posts,pages])=>{
-      const d={site,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],__base:'index.html'};
+  if(pg==='work'||pg==='works'||pg==='project'){
+    Promise.all(['site','works','posts','pages','projects'].map(get)).then(([site,works,posts,pages,projects])=>{
+      const d={site,works,posts:Array.isArray(posts)?posts:[],pages:Array.isArray(pages)?pages:[],projects:Array.isArray(projects)?projects:[],__base:'index.html'};
       let s;
       if(pg==='works')s=R.worksIndex(d);
+      else if(pg==='project'){const p=R.projects(d).find(x=>x.slug===slug);if(!p){$('aTitle').textContent='找不到這個作品';return}s=R.projectPage(d,p);document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+p.title}
       else{const w=R.works(d).find(x=>x.slug===slug);if(!w){$('aTitle').textContent='找不到這個作品';return}s=R.workPage(d,w);document.title=(site.seo_brand||'SANSÉ 山色設計事務所')+'｜'+w.title+(/作品/.test(w.title)?'':'作品')}
       for(const id in s){const e=$(id);if(e)e.innerHTML=s[id]}
       ['aCover'].forEach(id=>$(id)&&$(id).remove());const t=document.querySelector('.adate');if(t)t.remove();

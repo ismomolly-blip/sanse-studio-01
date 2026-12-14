@@ -87,6 +87,51 @@
   const worksIndexUrl = built => built ? '/works/' : 'article.html?page=works';
   const workAlt = (w, n, site) => (w.alts && w.alts[n]) || `${w.title}作品${w.imgs.length > 1 ? ' ' + (n + 1) : ''}${w.desc ? '：' + w.desc : ''}｜${site.brand_sub || site.brand_name || ''}`;
 
+  // 專案作品（content/projects/*.json，後台「專案作品」）：一個品牌一頁，網址 /works/作品類別代稱/專案代稱/
+  const projects = d => (Array.isArray(d.projects) ? d.projects : []).filter(p => p && p.title && /^[a-z0-9-]+$/.test(p.slug || '') && /^[a-z0-9-]+$/.test(p.work || '') && !p.draft)
+    .map(p => ({ ...p, imgs: (p.images || []).map(g => safeImg(typeof g === 'string' ? g : g && g.image)).filter(Boolean), alts: Array.isArray(p.alts) ? p.alts : [] }))
+    .filter(p => p.imgs.length)
+    .sort((a, b) => (a.order || 99) - (b.order || 99) || String(b.date || '').localeCompare(String(a.date || '')));
+  const projectUrl = (p, built) => built ? `/works/${p.work}/${p.slug}/` : `article.html?page=project&p=${encodeURIComponent(p.slug)}`;
+  const projectOf = (d, u) => projects(d).find(p => p.imgs.includes(u));
+  const workTitle = (d, slug) => (works(d).find(w => w.slug === slug) || {}).title || '作品';
+  const pDate = s => { const m = String(s || '').match(/^(\d{4})(?:-(\d{2}))?/); return m ? m[1] + (m[2] ? '.' + m[2] : '') : ''; };
+  function pcards(d, list, built) {
+    const site = d.site || {};
+    return list.length ? `<ul class="pcards">${list.map(p => { const ss = srcset(p.imgs[0], built && !!d.__cdn, [400, 600, 800]);
+      return `<li><a href="${esc(projectUrl(p, built))}"><span class="pimg"><img src="${esc(built ? img(p.imgs[0], 600, !!d.__cdn) : p.imgs[0])}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:620px) 100vw, (max-width:900px) 50vw, 360px"` : ''} alt="${esc(p.alts[0] || p.title)}" width="600" height="450" loading="lazy" decoding="async"></span>` +
+        `<span class="prow"><span class="pt">${esc(p.title)}</span><span class="pc">${esc(workTitle(d, p.work))}</span></span>` +
+        `<span class="prow sub"><span>${esc(p.industry || '')}</span><span class="num">${esc(pDate(p.date))}</span></span></a></li>`; }).join('')}</ul>` : '';
+  }
+
+  // 專案作品頁
+  function projectPage(d, p) {
+    const site = d.site || {}, base = d.__base || '', built = !!d.__built, cdn = built && !!d.__cdn;
+    const wt = workTitle(d, p.work);
+    const svcPg = pages(d).find(x => x.slug === p.service_page);
+    const indPg = pages(d).find(x => x.slug === p.industry_page);
+    const more = projects(d).filter(x => x.slug !== p.slug).slice(0, 6);
+    const info = [['品牌名稱', p.client || p.title], ['設計項目', p.scope], ['產業', p.industry], ['年份', pDate(p.date)]].filter(r => r[1]);
+    const pic = (u, n) => { const ss = srcset(u, cdn, [800, 1200, 1600]);
+      return `<figure><img src="${esc(built ? img(u, 1600, cdn) : u)}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
+    return {
+      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品集'))}</a><span aria-hidden="true">／</span><a href="${esc(workUrl(p.work, built))}">${esc(wt)}</a><span aria-hidden="true">／</span><span>${esc(p.title)}</span>`,
+      aKicker: esc(wt), aTitle: esc(p.title), aDate: '', aCover: '',
+      aBody: `<div class="pinfo"><h2>專案內容</h2><dl>${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>` +
+        (p.story ? `<h2>品牌由來</h2>${md(p.story, built)}` : '') +
+        (p.concept ? `<h2>${esc(p.concept_title || '設計理念')}</h2>${md(p.concept, built)}` : '') +
+        `<div class="pgal">${p.imgs.map(pic).join('')}</div>` +
+        (svcPg ? `<p class="slink"><a href="${esc(pageUrl(svcPg.slug, built))}">${esc(svcPg.title)}：服務內容、費用與流程 →</a></p>` : '') +
+        (indPg ? `<p class="slink"><a href="${esc(pageUrl(indPg.slug, built))}">${esc(indPg.h1 || indPg.title)} →</a></p>` : '') +
+        (more.length ? `<h2 class="pmoreh">更多作品</h2>${pcards(d, more, built)}` : ''),
+      aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
+      aMoreTitle: esc(L(site, 'more_reading', '延伸閱讀')),
+      aMore: [svcPg, indPg].filter(Boolean).map(x => `<li><a href="${esc(pageUrl(x.slug, built))}"><time>${x.kind === 'industry' ? '產業' : '服務'}</time><span>${esc(x.h1 || x.title)}</span></a></li>`).join('') +
+        `<li><a href="${esc(workUrl(p.work, built))}"><time>作品</time><span>${esc(wt)}</span></a></li>`
+    };
+  }
+
   function card(site, f, built, pgs) {
     return `<h3>${esc(f.name)}</h3>` +
       (f.price ? `<div class="big num">${esc(f.price)}<small style="font-size:18px"> ${esc(f.suffix)}</small></div>` : `<div class="big ask">${esc(L(site, 'ask_price', '依需求報價'))}</div>`) +
@@ -236,6 +281,7 @@
       aCover: '',
       aBody: (w.desc ? `<p class="lead">${esc(w.desc)}</p>` : '') +
         `<p class="wmeta">${esc(site.brand_sub || site.brand_name || '')}・${esc(w.category || w.title)}・共 ${w.imgs.length} 張作品圖</p>` +
+        (projects(d).some(p => p.work === w.slug) ? `<h2>專案作品</h2>${pcards(d, projects(d).filter(p => p.work === w.slug), built)}<h2>全部作品圖</h2>` : '') +
         `<div class="wgal">${w.imgs.map(pic).join('')}</div>` +
         md(w.body, built) +
         (svcPg ? `<p class="slink"><a href="${esc(pageUrl(svcPg.slug, built))}">${esc(svcPg.title)}：服務內容、費用與流程 →</a></p>` : `<p class="slink"><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目與價格'))} →</a></p>`),
@@ -273,6 +319,7 @@
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'works_index_label', '作品集'))}</span>`,
       aKicker: 'WORKS', aTitle: esc(L(site, 'works_index_title', '作品集')), aDate: '', aCover: '',
       aBody: ((d.works || {}).intro ? `<p class="lead">${esc(d.works.intro)}</p>` : '') +
+        (projects(d).length ? `<h2>專案作品</h2>${pcards(d, projects(d), built)}<h2>作品分類</h2>` : '') +
         `<ul class="wlist">${W.map(w => `<li><a href="${esc(workUrl(w.slug, built))}"><img src="${esc(img(w.imgs[0], 600, built))}" alt="${esc(workAlt(w, 0, site))}" width="600" height="450" loading="lazy" decoding="async"><span class="wt">${esc(w.title)}</span><span class="wc">${esc(w.category)}${w.desc ? '・' + esc(w.desc) : ''}・${w.imgs.length} 張</span></a></li>`).join('')}</ul>`,
       aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
       aMoreTitle: esc(L(site, 'services_title', '服務項目')),
@@ -300,6 +347,6 @@
     };
   }
 
-  const api = { article, articlesIndex, articlesIndexUrl, privacyPage, privacyUrl, svcPage, pageUrl, pages, workPage, worksIndex, workUrl, workAlt, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts', 'pages'] };
+  const api = { projects, projectUrl, projectOf, projectPage, pcards, article, articlesIndex, articlesIndexUrl, privacyPage, privacyUrl, svcPage, pageUrl, pages, workPage, worksIndex, workUrl, workAlt, md, posts, postUrl, fmtDate, navHtml, esc, safeImg, img, L, works, card, sections, NAMES: ['site', 'home', 'services', 'works', 'process', 'about', 'faq', 'contact', 'posts', 'pages', 'projects'] };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.RENDER = api;
 })(typeof window !== 'undefined' ? window : globalThis);
