@@ -323,7 +323,7 @@
       aKicker: 'WORKS', aTitle: esc(L(site, 'works_index_title', '作品集')), aDate: '', aCover: '',
       aBody: ((d.works || {}).intro ? `<p class="lead">${esc(d.works.intro)}</p>` : '') +
         (projects(d).length ? `<h2>專案作品</h2>` + works(d).map(w => { const ps = projects(d).filter(p => p.work === w.slug); return ps.length ? `<h3 class="pgh">${esc(w.title)}</h3>${pcards(d, ps, built)}` : ''; }).join('') + `<h2>作品分類</h2>` : '') +
-        `<ul class="wlist">${W.map(w => `<li><a href="${esc(workUrl(w.slug, built))}"><img src="${esc(bsrc(w.imgs[0], 600, built, !!d.__cdn))}" alt="${esc(workAlt(w, 0, site))}" width="600" height="450" loading="lazy" decoding="async"><span class="wt">${esc(w.title)}</span><span class="wc">${w.imgs.length} 張</span></a></li>`).join('')}</ul>`,
+        `<ul class="wlist">${W.map(w => `<li><a href="${esc(workUrl(w.slug, built))}"><img src="${esc(bsrc(w.imgs[0], 600, built, !!d.__cdn))}" alt="${esc(workAlt(w, 0, site))}" width="600" height="450" loading="lazy" decoding="async"><span class="wt">${esc(w.title)}</span></a></li>`).join('')}</ul>`,
       aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
       aMoreTitle: esc(L(site, 'services_title', '服務項目')),
       aMore: pages(d).map(p => `<li><a href="${esc(pageUrl(p.slug, built))}"><time>${p.kind === 'industry' ? '產業' : '服務'}</time><span>${esc(p.title)}</span></a></li>`).join('')
