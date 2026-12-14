@@ -85,7 +85,7 @@
   const pages = d => (Array.isArray(d.pages) ? d.pages : []).filter(p => p && p.slug && !p.draft).sort((a, b) => (a.order || 99) - (b.order || 99));
 
   const workUrl = (slug, built) => built ? `/works/${slug}/` : `article.html?page=work&p=${encodeURIComponent(slug)}`;
-  const worksIndexUrl = built => built ? '/works/' : 'article.html?page=works';
+  const worksIndexUrl = built => built ? '/#works' : 'index.html#works';
   const workAlt = (w, n, site) => (w.alts && w.alts[n]) || `${w.title}作品${w.imgs.length > 1 ? ' ' + (n + 1) : ''}${w.desc ? '：' + w.desc : ''}｜${site.brand_sub || site.brand_name || ''}`;
 
   // 專案作品（content/projects/*.json，後台「專案作品」）：一個品牌一頁，網址 /works/作品類別代稱/專案代稱/
@@ -119,7 +119,7 @@
       return `<figure><img src="${esc(bsrc(u, 1600, built, cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
     return {
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
-      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品集'))}</a><span aria-hidden="true">／</span><a href="${esc(workUrl(p.work, built))}">${esc(wt)}</a><span aria-hidden="true">／</span><span>${esc(p.title)}</span>`,
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品'))}</a><span aria-hidden="true">／</span><a href="${esc(workUrl(p.work, built))}">${esc(wt)}</a><span aria-hidden="true">／</span><span>${esc(p.title)}</span>`,
       aKicker: esc(wt), aTitle: esc(p.title), aDate: '', aCover: '',
       aBody: `<div class="pinfo"><h2>專案內容</h2><dl>${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>` +
         (p.story ? `<h2>品牌由來</h2>${md(p.story, built)}` : '') +
@@ -281,7 +281,7 @@
     const pic = (u, n) => { const ss = srcset(u, built && !!d.__cdn); return `<figure><img src="${esc(bsrc(u, 800, built, !!d.__cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:760px) 100vw, 760px"` : ''} alt="${esc(workAlt(w, n, site))}" width="800" height="600" loading="${n < 2 ? 'eager' : 'lazy'}" decoding="async"></figure>`; };
     return {
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
-      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品集'))}</a><span aria-hidden="true">／</span><span>${esc(w.title)}</span>`,
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品'))}</a><span aria-hidden="true">／</span><span>${esc(w.title)}</span>`,
       aKicker: esc(w.category || 'WORKS'), aTitle: esc(w.title + (/作品/.test(w.title) ? '' : '作品')), aDate: '',
       aCover: '',
       aBody: (w.desc ? `<p class="lead">${esc(w.desc)}</p>` : '') +
@@ -311,7 +311,7 @@
       aCta: `<h2>${esc(L(site, 'article_cta_title', '想為你的品牌打造專屬視覺？'))}</h2><p>${esc(L(site, 'article_cta_text', ''))}</p><a class="btn solid" href="${esc(base + '#inquiry')}">${esc(L(site, 'article_cta_button', '專案洽詢'))}</a>`,
       aMoreTitle: esc(L(site, 'services_title', '服務項目')),
       aMore: pages(d).map(p => `<li><a href="${esc(pageUrl(p.slug, built))}"><time>${p.kind === 'industry' ? '產業' : '服務'}</time><span>${esc(p.title)}</span></a></li>`).join('') +
-        `<li><a href="${esc(worksIndexUrl(built))}"><time>作品</time><span>${esc(L(site, 'works_index_label', '作品集'))}</span></a></li>`
+        `<li><a href="${esc(worksIndexUrl(built))}"><time>作品</time><span>${esc(L(site, 'works_index_label', '作品'))}</span></a></li>`
     };
   }
 
@@ -321,7 +321,7 @@
     const W = works(d).filter(w => w.imgs.length);
     return {
       brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
-      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'works_index_label', '作品集'))}</span>`,
+      crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'works_index_label', '作品'))}</span>`,
       aKicker: 'WORKS', aTitle: esc(L(site, 'works_index_title', '作品集')), aDate: '', aCover: '',
       aBody: ((d.works || {}).intro ? `<p class="lead">${esc(d.works.intro)}</p>` : '') +
         (projects(d).length ? `<h2>專案作品</h2>` + works(d).map(w => { const ps = projects(d).filter(p => p.work === w.slug); return ps.length ? `<h3 class="pgh">${esc(w.title)}</h3>${pcards(d, ps, built)}` : ''; }).join('') + `<h2>作品分類</h2>` : '') +

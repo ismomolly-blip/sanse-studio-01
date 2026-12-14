@@ -41,3 +41,7 @@ https://www.sanse-studio.com/*  https://sanse-studio.com/:splat  301!
 # 作品解析頁搬到專案作品網址（2026-12）
 /works/mr-baker/  /works/logo-design/mr-baker/  301
 /works/mr-baker  /works/logo-design/mr-baker/  301
+
+# 作品集總覽頁已移除（2026-12），轉回首頁作品區
+/works/  /#works  301
+/works  /#works  301

@@ -268,29 +268,12 @@ for (const w of liveWorks) {
     inLanguage: 'zh-Hant-TW', isPartOf: siteId ? { '@id': siteId } : undefined, about: w.category || undefined,
     creator: orgRef,
     mainEntity: { '@type': 'ImageGallery', name, image: w.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: R.workAlt(w, n, site), creator: { '@type': 'Organization', '@id': orgId, name: brand }, creditText: brand, copyrightNotice: `© ${brand}` })) }
-  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品集'), base ? base + '/works/' : ''], [w.title, url]])];
+  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品'), base ? base + '/#works' : ''], [w.title, url]])];
   html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: abs(w.imgs[0]), type: 'website', ld }));
   fs.mkdirSync(path.join(OUT, 'works', w.slug), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'works', w.slug, 'index.html'), html);
 }
-{
-  const sec = R.worksIndex(data);
-  let html = fill(tpl, sec)
-    .replace(/\s*<p class="adate"><time id="aDate"><\/time><\/p>/, '')
-    .replace(/\s*<figure class="acover" id="aCover"><\/figure>/, '')
-    .replace('<a class="brand" id="brand" href="index.html"', '<a class="brand" id="brand" href="/"');
-  const title = T('作品集｜LOGO、名片、海報與書籍設計作品');
-  const desc = `${siteName}作品集：${liveWorks.filter(w => !w.hide_home).map(w => w.title).join('、')}。台北設計工作室，每件作品皆為原創客製設計。`;
-  const url = base ? base + '/works/' : '';
-  const ld = [{
-    '@context': 'https://schema.org', '@type': 'CollectionPage', name: '作品集', description: desc, url: url || undefined, inLanguage: 'zh-Hant-TW',
-    isPartOf: siteId ? { '@id': siteId } : undefined, creator: orgRef,
-    hasPart: liveWorks.map(w => ({ '@type': 'CollectionPage', name: w.title, url: base ? `${base}/works/${w.slug}/` : undefined }))
-  }, crumbs([['首頁', base ? base + '/' : ''], ['作品集', url]])];
-  html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: shareImg, type: 'website', ld }));
-  fs.mkdirSync(path.join(OUT, 'works'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'works', 'index.html'), html);
-}
+// 作品集總覽頁（/works/）2026-12 起不產生（選單已有「作品」，總覽頁與首頁作品區重複）；/works/ 轉回首頁作品區
 
 // ---------- 專案作品頁（/works/類別/專案/） ----------
 const liveProjects = R.projects(data).filter(p => works.some(w => w.slug === p.work));
@@ -308,7 +291,7 @@ for (const p of liveProjects) {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, headline: p.title, description: desc, url: url || undefined,
     inLanguage: 'zh-Hant-TW', creator: orgRef, about: p.industry || undefined, genre: wt, dateCreated: /^\d{4}/.test(p.date || '') ? String(p.date).slice(0, 10) : undefined,
     image: p.imgs.map((u, n) => ({ '@type': 'ImageObject', contentUrl: abs(u), name: p.alts[n] || p.title, creator: { '@type': 'Organization', '@id': orgId, name: brand }, creditText: brand, copyrightNotice: `© ${brand}` }))
-  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品集'), base ? base + '/works/' : ''], [wt, base ? `${base}/works/${p.work}/` : ''], [p.title, url]])];
+  }, crumbs([['首頁', base ? base + '/' : ''], [R.L(site, 'works_index_label', '作品'), base ? base + '/#works' : ''], [wt, base ? `${base}/works/${p.work}/` : ''], [p.title, url]])];
   html = setTitle(html, title, desc).replace('<!--SEO-->', headTags({ title, desc, url, image: abs(p.imgs[0]), type: 'article', ld }));
   fs.mkdirSync(path.join(OUT, 'works', p.work, p.slug), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'works', p.work, p.slug, 'index.html'), html);
@@ -360,7 +343,7 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Last published: ${stamp}\nUser
 if (base) {
   const imgs = works.flatMap(w => w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`)).join('');
   const svcs = livePages.map(p => `<url><loc>${esc(`${base}/${p.slug}/`)}</loc><lastmod>${today}</lastmod></url>`).join('') +
-    `<url><loc>${esc(base)}/works/</loc><lastmod>${today}</lastmod></url><url><loc>${esc(base)}/articles/</loc><lastmod>${today}</lastmod></url>` +
+    `<url><loc>${esc(base)}/articles/</loc><lastmod>${today}</lastmod></url>` +
     liveWorks.map(w => `<url><loc>${esc(`${base}/works/${w.slug}/`)}</loc><lastmod>${today}</lastmod>${w.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('') +
     liveProjects.map(p => `<url><loc>${esc(`${base}/works/${p.work}/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}${p.imgs.map(u => `<image:image><image:loc>${esc(abs(u))}</image:loc></image:image>`).join('')}</url>`).join('');
   const arts = svcs + `<url><loc>${esc(base)}/privacy/</loc>${/^\d{4}-\d{2}-\d{2}/.test(privacy.updated || '') ? `<lastmod>${privacy.updated.slice(0, 10)}</lastmod>` : ''}</url>` + livePosts.map(p => `<url><loc>${esc(`${base}/articles/${p.slug}/`)}</loc>${/^\d{4}-\d{2}-\d{2}/.test(p.date || '') ? `<lastmod>${p.date.slice(0, 10)}</lastmod>` : ''}</url>`).join('');
