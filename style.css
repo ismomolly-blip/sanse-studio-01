@@ -385,3 +385,16 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
   .person.hasPhoto{grid-template-columns:1fr;gap:22px;align-items:start}
   .pphoto{order:-1;width:min(240px,62%)}
 }
+
+/* 手機底部固定按鈕 */
+.mbar{display:none}
+@media(max-width:760px){
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);transition:transform .25s}
+  .mbar a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--ink);border-radius:2px;color:var(--ink);font-weight:500;letter-spacing:.1em;text-decoration:none}
+  .mbar .mline{background:var(--ink);color:#fff}
+  .mbar a:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
+  .mbar.off{transform:translateY(100%);visibility:hidden}
+  body>footer{padding-bottom:calc(93px + env(safe-area-inset-bottom,0px))!important}
+  .ckBar{bottom:calc(75px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.mbar{transition:none}}

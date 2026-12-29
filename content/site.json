@@ -48,7 +48,7 @@
     "process_title": "合作流程",
     "faq_title": "常見問題",
     "line_label": "LINE 官方帳號（最快）",
-    "email_label": "Email（以 Gmail 開啟）",
+    "email_label": "Email",
     "email_subject": "網站詢問：",
     "facebook_label": "Facebook 粉絲專頁",
     "articles_label": "文章專欄",
@@ -61,7 +61,9 @@
     "form_privacy": "送出即表示您同意本事務所依",
     "form_privacy_end": "處理您提供的資料，僅用於回覆洽詢。",
     "service_more": "看完整介紹與作品",
-    "more_reading": "延伸閱讀"
+    "more_reading": "延伸閱讀",
+    "bar_line": "LINE 諮詢",
+    "bar_price": "看價格"
   },
   "site_url": "https://sanse-studio.com",
   "share_image": "images/share-202612b.jpg",
@@ -71,5 +73,7 @@
   "slide_max": 6,
   "google_verification": "",
   "ga4_id": "G-7RRPRD77M1",
-  "seo_brand": "SANSÉ 山色設計事務所"
+  "seo_brand": "SANSÉ 山色設計事務所",
+  "instagram": "https://www.instagram.com/sanse_design/",
+  "threads": "https://www.threads.com/@sanse_design"
 }

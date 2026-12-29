@@ -57,6 +57,8 @@ collections:
           - { name: slide_max, label: 作品輪播最長秒數（每次在最短和最長之間隨機）, widget: number, value_type: float, min: 1, step: 0.5 }
           - { name: footer_left, label: 頁尾左側文字, widget: string, required: false }
           - { name: footer_right, label: 頁尾右側文字, widget: string, required: false }
+          - { name: instagram, label: Instagram 網址（留空不顯示）, widget: string, required: false }
+          - { name: threads, label: Threads 網址（留空不顯示）, widget: string, required: false }
           - name: labels
             label: 各區標題與按鈕文字
             widget: object
@@ -74,6 +76,8 @@ collections:
               - { name: faq_title, label: 常見問題標題, widget: string }
               - { name: line_label, label: LINE 欄位標籤, widget: string }
               - { name: email_label, label: Email 欄位標籤, widget: string }
+              - { name: bar_line, label: 手機底部按鈕（LINE）, widget: string, required: false }
+              - { name: bar_price, label: 手機底部按鈕（價格）, widget: string, required: false }
               - { name: email_subject, label: 寄信預設主旨, widget: string, required: false }
               - { name: facebook_label, label: Facebook 欄位標籤, widget: string }
               - { name: articles_label, label: 文章專欄名稱, widget: string }
@@ -271,6 +275,7 @@ collections:
           - { name: lead, label: 引言, widget: string, required: false }
           - { name: text, label: 說明文字, widget: text }
           - { name: hours, label: 服務時間, widget: string, required: false }
+          - { name: reply_note, label: 表單旁的回覆時效說明, widget: string, required: false }
           - { name: line, label: LINE ID（例：@290ereyc）, widget: string, required: false }
           - { name: email, label: Email, widget: string, required: false }
           - { name: facebook, label: Facebook 網址（https:// 開頭，留空不顯示）, widget: string, required: false }

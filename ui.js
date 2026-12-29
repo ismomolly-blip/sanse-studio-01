@@ -15,3 +15,11 @@
   document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeDD(); if (!e.target.closest('.top')) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = nav.querySelector('.dd.open .ddBtn'); closeDD(); setMenu(false); if (o) o.focus(); } });
 })();
+
+// 手機底部固定按鈕：看到聯絡區與表單時收起，避免擋住輸入欄位
+(function () {
+  const bar = document.getElementById('mbar'), ct = document.getElementById('contact');
+  if (!bar || !ct || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => bar.classList.toggle('off', e.isIntersecting)), { rootMargin: '0px 0px -30% 0px' });
+  io.observe(ct);
+})();

@@ -58,6 +58,13 @@
     }).join('');
   }
 
+  // 手機底部固定按鈕：LINE 諮詢／看價格（每頁共用，電腦版不顯示）
+  function mbarHtml(d) {
+    const site = d.site || {}, id = String((d.contact || {}).line || '').replace(/[^@\w.\-]/g, '');
+    return (id ? `<a class="mline" href="https://line.me/R/ti/p/${id}" target="_blank" rel="noopener">${esc(L(site, 'bar_line', 'LINE 諮詢'))}</a>` : '') +
+      `<a href="${esc((d.__base || '') + '#services')}">${esc(L(site, 'bar_price', '看價格'))}</a>`;
+  }
+
   function works(d) {
     return ((d.works || {}).items || []).map((w, i) => ({
       title: w.title || '', desc: w.desc || '', category: w.category || '',
@@ -118,7 +125,7 @@
     const pic = (u, n) => { const ss = srcset(u, cdn, [800, 1200, 1600]);
       return `<figure><img src="${esc(bsrc(u, 1600, built, cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:1000px) 100vw, 960px"` : ''} alt="${esc(p.alts[n] || p.title + ' ' + (n + 1))}" width="1600" height="1067" loading="${n < 1 ? 'eager' : 'lazy'}"${n ? '' : ' fetchpriority="high"'} decoding="async"></figure>`; };
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品'))}</a><span aria-hidden="true">／</span><a href="${esc(workUrl(p.work, built))}">${esc(wt)}</a><span aria-hidden="true">／</span><span>${esc(p.title)}</span>`,
       aKicker: esc(wt), aTitle: esc(p.title), aDate: '', aCover: '',
       aBody: `<div class="pinfo"><h2>專案內容</h2><dl>${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>` +
@@ -163,7 +170,7 @@
     const W = works(d);
     return {
       brand: (logo ? `<img src="${esc(logo)}" alt="${esc(site.brand_name)}">` : `<span class="wm">${esc(site.brand_name)}</span>`) + (site.brand_sub ? `<small>${esc(site.brand_sub)}</small>` : ''),
-      nav: navHtml(d),
+      nav: navHtml(d), mbar: mbarHtml(d),
       hb1: esc(L(site, 'hero_button_1', '預約諮詢')), hb2: esc(L(site, 'hero_button_2', '看作品')),
       // 首頁大圖輪播：後台「首頁大圖輪播」，沒填就用各作品類別的第一張
       heroSlides: (() => {
@@ -207,7 +214,7 @@
           (ph ? `<figure class="pphoto"><img src="${esc(img(ph, 600, cdn))}"${cdn ? ` srcset="${esc(srcset(ph, cdn, [300, 450, 600]))}" sizes="(max-width:700px) 200px, 240px"` : ''} alt="${esc(m.photo_alt || m.name)}" width="600" height="750" loading="lazy" decoding="async"></figure>` : '') + `</div>`; }).join(''),
       faqTitle: esc(L(site, 'faq_title', '常見問題')), faqIntro: esc(faq.intro),
       faq: (faq.items || []).map(q => `<details><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join(''),
-      ctTitle: esc(ct.title), ctEn: esc(ct.title_en), ctLead: esc(ct.lead), ctText: esc(ct.text), ctHours: esc(ct.hours),
+      ctTitle: esc(ct.title), ctEn: esc(ct.title_en), ctLead: esc(ct.lead), ctText: esc(ct.text), ctHours: esc(ct.hours), fReply: esc(ct.reply_note),
       fTitle: esc(ct.form_title || '專案洽詢表單'), fTitleEn: esc(ct.form_title_en),
       fIndustry: `<option value="">請選擇產業別</option>` + (ct.industries || []).map(x => `<option>${esc(x)}</option>`).join(''),
       fCallTime: `<option value="">不指定</option>` + (ct.call_times || []).map(x => `<option>${esc(x)}</option>`).join(''),
@@ -223,14 +230,14 @@
   // 頁尾：只放隱私權政策與 Cookie 設定（服務與產業頁的連結放在各頁內文與延伸閱讀，頁尾保持簡潔）
   const privacyUrl = built => built ? '/privacy/' : 'article.html?page=privacy';
   const footRight = (site, built, pgs) => esc(site.footer_right) +
-    `<span class="flinks"><a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
+    `<span class="flinks">${[['Instagram', site.instagram], ['Threads', site.threads]].filter(x => /^https:\/\//.test(x[1] || '')).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener me">${x[0]}</a>`).join('')}<a href="${privacyUrl(built)}">${esc(L(site, 'privacy_label', '隱私權政策'))}</a>` +
     `<button type="button" class="ckSet" data-cookie-settings hidden>${esc(L(site, 'cookie_label', 'Cookie 設定'))}</button></span>`;
 
   // 隱私權政策頁（沿用文章版型）
   function privacyPage(d, pv) {
     const site = d.site || {}, base = d.__base || '', built = !!d.__built;
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(pv.title || '隱私權政策')}</span>`,
       aKicker: 'PRIVACY POLICY', aTitle: esc(pv.title || '隱私權政策'),
       aDate: pv.updated ? '最後更新：' + fmtDate(pv.updated) : '',
@@ -253,7 +260,7 @@
     const others = pages(d).filter(p => p.slug !== pg.slug);
     const rel = (pg.related_posts || []).map(s => posts(d).find(p => p.slug === s)).filter(Boolean);
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc((base || './') + '#services')}">${esc(L(site, 'services_title', '服務項目'))}</a><span aria-hidden="true">／</span><span>${esc(pg.title)}</span>`,
       aKicker: esc(pg.kicker || ''), aTitle: esc(pg.h1 || pg.title), aDate: '',
       // 服務專頁作品圖：依螢幕寬度載入合適尺寸；第一張優先載入（通常是最大內容 LCP）
@@ -280,7 +287,7 @@
     const others = W.filter(x => x.slug !== w.slug && x.imgs.length);
     const pic = (u, n) => { const ss = srcset(u, built && !!d.__cdn); return `<figure><img src="${esc(bsrc(u, 800, built, !!d.__cdn))}"${ss ? ` srcset="${esc(ss)}" sizes="(max-width:760px) 100vw, 760px"` : ''} alt="${esc(workAlt(w, n, site))}" width="800" height="600" loading="${n < 2 ? 'eager' : 'lazy'}" decoding="async"></figure>`; };
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(worksIndexUrl(built))}">${esc(L(site, 'works_index_label', '作品'))}</a><span aria-hidden="true">／</span><span>${esc(w.title)}</span>`,
       aKicker: esc(w.category || 'WORKS'), aTitle: esc(w.title + (/作品/.test(w.title) ? '' : '作品')), aDate: '',
       aCover: '',
@@ -303,7 +310,7 @@
   function articlesIndex(d) {
     const site = d.site || {}, base = d.__base || '', built = !!d.__built;
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'articles_label', '文章專欄'))}</span>`,
       aKicker: 'JOURNAL', aTitle: esc(L(site, 'articles_label', '文章專欄')), aDate: '', aCover: '',
       aBody: `<p class="lead">${esc(L(site, 'articles_intro', 'LOGO 設計、商標、名片與品牌識別的實用知識，幫助你在委託設計前做好準備。'))}</p>` +
@@ -320,7 +327,7 @@
     const site = d.site || {}, base = d.__base || '', built = !!d.__built;
     const W = works(d).filter(w => w.imgs.length);
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><span>${esc(L(site, 'works_index_label', '作品'))}</span>`,
       aKicker: 'WORKS', aTitle: esc(L(site, 'works_index_title', '作品集')), aDate: '', aCover: '',
       aBody: ((d.works || {}).intro ? `<p class="lead">${esc(d.works.intro)}</p>` : '') +
@@ -339,7 +346,7 @@
     const cover = safeImg(p.cover);
     const coverSrc = cover ? (built && !/^(https:|\/)/.test(cover) ? img(cover, 1600, !!d.__cdn) : cover) : '';
     return {
-      brand: sections(d).brand, nav: navHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
+      brand: sections(d).brand, nav: navHtml(d), mbar: mbarHtml(d), fl: esc(site.footer_left), fr: footRight(site, built, pages(d)),
       crumb: `<a href="${esc(base || './')}">首頁</a><span aria-hidden="true">／</span><a href="${esc(articlesIndexUrl(built))}">${esc(L(site, 'articles_label', '文章專欄'))}</a>`,
       aKicker: esc(L(site, 'articles_label', '文章專欄')),
       aTitle: esc(p.title), aDate: fmtDate(p.date),

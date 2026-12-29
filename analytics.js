@@ -98,6 +98,7 @@
     var loc = where(a);
     if (/line\.me\//i.test(href)) track('contact_click', { method: 'line', link_location: loc });
     else if (/^mailto:|mail\.google\.com/i.test(href)) track('contact_click', { method: 'email', link_location: loc });
+    else if (/instagram\.com|threads\.(com|net)/i.test(href)) track('social_click', { method: /instagram/i.test(href) ? 'instagram' : 'threads', link_location: loc });
     else if (/facebook\.com/i.test(href)) track('contact_click', { method: 'facebook', link_location: loc });
     else if (/#inquiry$/.test(href)) {
       var p = { link_location: loc };

@@ -139,7 +139,7 @@ const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'Breadcrumb
     openingHours: site.opening_hours || undefined,
     priceRange: (() => { const v = items.map(s => price(s.price)).filter(Boolean); return v.length ? `NT$${Math.min(...v).toLocaleString('en-US')} 起` : undefined; })(),
     knowsAbout: items.map(s => s.name),
-    sameAs: [ct.facebook].filter(u => u && /^https:\/\//.test(u)),
+    sameAs: [ct.facebook, site.instagram, site.threads].filter(u => u && /^https:\/\//.test(u)),
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: '設計服務',
       itemListElement: items.map(s => {
