@@ -398,3 +398,6 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
   .ckBar{bottom:calc(75px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.mbar{transition:none}}
+
+/* 手機版的諮詢入口交給底部固定按鈕，主標下只留「看作品」 */
+@media(max-width:760px){.acts #hb1{display:none}}
