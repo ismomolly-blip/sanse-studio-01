@@ -56,7 +56,8 @@
     <div>
       <h2 id="svcTitle"></h2>
       <p id="svcIntro" style="margin-top:12px;color:var(--soft)"></p>
-      <div class="price" id="price" aria-live="polite" style="margin-top:24px"></div>
+      <p class="cmp"><a id="svcCompare" href="#qa">三個方案怎麼選？</a></p>
+      <div class="price" id="price" tabindex="-1" aria-live="polite" style="margin-top:14px"></div>
     </div>
     <div id="svclist"><h3><span id="svcListTitle"></span><span id="svcListHint" style="font-size:14px;color:var(--soft);font-weight:400;letter-spacing:0;margin-left:10px"></span></h3><div class="list" id="svcItems"></div><p id="svcFoot" style="font-size:14px;color:var(--soft);margin-top:12px"></p><nav class="svcLinks" id="svcLinks" aria-label="依需求看設計服務"></nav></div>
   </div>
@@ -180,9 +181,17 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   list.addEventListener('click',e=>{
     const b=e.target.closest('button[data-k]');if(!b)return;
     show(+b.dataset.k);
+    $('price').focus({preventScroll:true}); // 點選的項目會從清單隱藏，焦點移到字卡
     track('view_service',{service_name:(svc[+b.dataset.k]||{}).name||''});
     const r=$('price').getBoundingClientRect();
     if(r.top<70||r.bottom>innerHeight)$('price').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  });
+
+  // 「三個方案怎麼選」：打開常見問題裡對應的那一題
+  $('svcCompare').addEventListener('click',e=>{
+    const q=[...document.querySelectorAll('#qa details')].find(x=>/怎麼選/.test(x.querySelector('summary').textContent));if(!q)return;
+    e.preventDefault();q.open=true;q.querySelector('summary').focus({preventScroll:true});
+    q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
   });
 
   // 作品：自動輪播
