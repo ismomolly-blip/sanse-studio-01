@@ -180,7 +180,7 @@
       svcTitle: esc(L(site, 'services_title', '服務項目與價格')), svcIntro: esc(svc.intro),
       svcListTitle: esc(L(site, 'services_list_title', '全部服務')), svcListHint: esc(L(site, 'services_list_hint', '')),
       price: items[0] ? card(site, items[0], !!d.__built, pages(d)) : '',
-      svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p></button>`).join(''),
+      svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3>${esc(s.name)}${s.price ? `<span class="sp num">${esc(s.price)}${s.suffix ? ' ' + esc(s.suffix) : ''}</span>` : ''}</h3><p>${esc(s.desc)}</p></button>`).join(''),
       svcFoot: esc(svc.footnote),
       svcLinks: (svc.links || []).filter(l => l && l.label && /^(\/|#)/.test(l.url || '')).map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(''),
       fBudgetHint: esc(ct.budget_hint),

@@ -89,6 +89,8 @@ nav>a:hover{text-decoration:underline;text-underline-offset:6px}
 .list button[aria-pressed=true]{border-top:2px solid var(--forest)}
 .list button[aria-pressed=true]::after{color:var(--ink)}
 .list button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.list button h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.list .sp{font-size:15px;font-weight:500;color:var(--orD);white-space:nowrap}
 .list p{font-size:14px;color:var(--soft)}
 .price .big.ask{font-size:clamp(28px,3.4vw,38px)}
 .price .desc{margin-top:12px;color:var(--soft)}
