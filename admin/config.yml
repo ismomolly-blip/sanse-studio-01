@@ -211,6 +211,8 @@ collections:
                       - { name: desc, label: 說明或價格（可留空）, widget: text, required: false }
                       - { name: highlight, label: 加底色強調, widget: boolean, default: false, required: false }
                   - { name: note, label: 流程下方備註, widget: string, required: false }
+          - { name: ext_title, label: 延伸應用標題（留空不顯示）, widget: string, required: false }
+          - { name: ext_text, label: 延伸應用說明, widget: text, required: false }
           - { name: footnote, label: 底部說明, widget: string, required: false }
           - name: links
             label: 服務區下方「依需求看設計服務」連結（服務與產業頁入口）

@@ -401,3 +401,9 @@ footer .flinks a:hover,footer .ckSet:hover{color:#fff}
 
 /* 手機版的諮詢入口交給底部固定按鈕，主標下只留「看作品」 */
 @media(max-width:760px){.acts #hb1{display:none}}
+
+/* 服務清單最後的延伸應用說明（不能點選） */
+.svc .list{display:grid;grid-template-columns:minmax(0,1fr)}
+.list .ext{padding:16px 0;border-top:1px solid var(--line)}
+.list .ext h3{font-size:17px}
+.list .ext p{font-size:14px;color:var(--soft);margin-top:2px}
