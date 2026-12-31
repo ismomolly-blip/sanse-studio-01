@@ -184,10 +184,10 @@ Promise.all(R.NAMES.map(get)).then(arr=>{
   list.addEventListener('click',e=>{
     const b=e.target.closest('button[data-k]');if(!b)return;
     show(+b.dataset.k);
-    $('price').focus({preventScroll:true}); // 點選的項目會從清單隱藏，焦點移到字卡
+    $('price').focus({preventScroll:true}); // 內容換到上方字卡，焦點跟著移過去
     track('view_service',{service_name:(svc[+b.dataset.k]||{}).name||''});
     const r=$('price').getBoundingClientRect();
-    if(r.top<70||r.bottom>innerHeight)$('price').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+    if(r.top<70||r.top>innerHeight*.6)$('price').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
   });
 
   // 「三個方案怎麼選」：打開常見問題裡對應的那一題

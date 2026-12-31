@@ -187,7 +187,7 @@
       svcTitle: esc(L(site, 'services_title', '服務項目與價格')), svcIntro: esc(svc.intro),
       svcListTitle: esc(L(site, 'services_list_title', '全部服務')), svcListHint: esc(L(site, 'services_list_hint', '')),
       price: items[0] ? card(site, items[0], !!d.__built, pages(d)) : '',
-      svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3>${esc(s.name)}${s.price ? `<span class="sp num">${esc(s.price)}${s.suffix ? ' ' + esc(s.suffix) : ''}</span>` : ''}</h3><p>${esc(s.desc)}</p></button>`).join('') + (svc.ext_title ? `<div class="ext"><h3>${esc(svc.ext_title)}</h3><p>${esc(svc.ext_text)}</p></div>` : ''),
+      svcItems: items.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-controls="price"><h3><span>${esc(s.name)}${k === 0 ? '<span class="hot">主打</span>' : ''}</span>${s.price ? `<span class="sp num">${esc(s.price)}${s.suffix ? ' ' + esc(s.suffix) : ''}</span>` : ''}</h3><p class="ds">${esc(s.desc)}</p><p class="cur">目前顯示中</p></button>`).join('') + (svc.ext_title ? `<div class="ext"><h3>${esc(svc.ext_title)}</h3><p>${esc(svc.ext_text)}</p></div>` : ''),
       svcFoot: esc(svc.footnote),
       svcLinks: (svc.links || []).filter(l => l && l.label && /^(\/|#)/.test(l.url || '')).map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(''),
       fBudgetHint: esc(ct.budget_hint),
